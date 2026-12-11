@@ -1,17 +1,29 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "alignment": {
     "frequency": "W-FRI",
     "windows": [
       {
         "weeks": 12,
-        "label": "近 1 季度",
-        "period_phrase": "过去一个季度"
+        "label": {
+          "zh": "近 1 季度",
+          "en": "Past Quarter (12W)"
+        },
+        "period_phrase": {
+          "zh": "过去一个季度",
+          "en": "the past quarter"
+        }
       },
       {
         "weeks": 26,
-        "label": "近半年",
-        "period_phrase": "过去半年"
+        "label": {
+          "zh": "近半年",
+          "en": "Past 6 Months (26W)"
+        },
+        "period_phrase": {
+          "zh": "过去半年",
+          "en": "the past six months"
+        }
       }
     ]
   },
@@ -23,38 +35,62 @@
   },
   "markets": {
     "US": {
-      "label": "美股",
+      "label": {
+        "zh": "美股",
+        "en": "US"
+      },
       "suffixes": [
         ""
       ],
       "benchmark": "^GSPC",
       "fallback_benchmark": null,
-      "benchmark_name": "美股大盘（标普500）",
+      "benchmark_name": {
+        "zh": "美股大盘（标普500）",
+        "en": "US Broad Market (S&P 500)"
+      },
       "timezone": "America/New_York"
     },
     "JP": {
-      "label": "日股",
+      "label": {
+        "zh": "日股",
+        "en": "Japan"
+      },
       "suffixes": [
         ".T"
       ],
       "benchmark": "^N225",
       "fallback_benchmark": "1306.T",
-      "benchmark_name": "日股大盘（日经225）",
-      "fallback_benchmark_name": "日股大盘（东证ETF 1306.T）",
+      "benchmark_name": {
+        "zh": "日股大盘（日经225）",
+        "en": "Japan Broad Market (Nikkei 225)"
+      },
+      "fallback_benchmark_name": {
+        "zh": "日股大盘（东证ETF 1306.T）",
+        "en": "Japan Broad Market (TOPIX ETF 1306.T)"
+      },
       "timezone": "Asia/Tokyo"
     },
     "HK": {
-      "label": "港股",
+      "label": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
       "suffixes": [
         ".HK"
       ],
       "benchmark": "^HSI",
       "fallback_benchmark": null,
-      "benchmark_name": "港股大盘（恒生指数）",
+      "benchmark_name": {
+        "zh": "港股大盘（恒生指数）",
+        "en": "Hong Kong Broad Market (Hang Seng)"
+      },
       "timezone": "Asia/Hong_Kong"
     },
     "CN": {
-      "label": "A股",
+      "label": {
+        "zh": "A股",
+        "en": "China A"
+      },
       "suffixes": [
         ".SS",
         ".SH",
@@ -62,15 +98,24 @@
       ],
       "benchmark": "000300.SS",
       "fallback_benchmark": null,
-      "benchmark_name": "A股大盘（沪深300）",
+      "benchmark_name": {
+        "zh": "A股大盘（沪深300）",
+        "en": "China A Broad Market (CSI 300)"
+      },
       "timezone": "Asia/Shanghai"
     }
   },
   "themes": [
     {
       "id": "ai_compute",
-      "name": "AI 算力主线",
-      "short_name": "AI 算力",
+      "name": {
+        "zh": "AI 算力主线",
+        "en": "AI Compute Theme"
+      },
+      "short_name": {
+        "zh": "AI 算力",
+        "en": "AI Compute"
+      },
       "tickers": [
         "NVDA",
         "TSM",
@@ -79,18 +124,42 @@
       ],
       "orthogonal_benchmark": "^GSPC",
       "ui_labels": {
-        "positive": "搭上 AI 顺风车",
-        "positive_desc": "走势与全球 AI 算力核心供应链高度同频。AI 行业景气度上行时受益明显，但一旦算力主线回调，也容易同步承压。",
-        "negative": "AI 资金跷跷板",
-        "negative_desc": "走势与 AI 算力热门主线往往呈反向资金轮动关系，当 AI 板块回撤时，能为组合提供一定的逆向缓冲。",
-        "neutral": "独立行情，与 AI 算力主题基本无关",
-        "neutral_desc": "涨跌主要由自身基本面或其他逻辑驱动，受 AI 算力主线起落的影响很小。"
+        "positive": {
+          "zh": "搭上 AI 顺风车",
+          "en": "Riding the AI Tailwind"
+        },
+        "positive_desc": {
+          "zh": "走势与全球 AI 算力核心供应链高度同频。AI 行业景气度上行时受益明显，但一旦算力主线回调，也容易同步承压。",
+          "en": "Moves closely in step with the global AI compute supply chain. Captures strong upside when AI capex accelerates, but pulls back together if sentiment cools."
+        },
+        "negative": {
+          "zh": "AI 资金跷跷板",
+          "en": "AI Capital Rotation"
+        },
+        "negative_desc": {
+          "zh": "走势与 AI 算力热门主线往往呈反向资金轮动关系，当 AI 板块回撤时，能为组合提供一定的逆向缓冲。",
+          "en": "Tends to trade on the opposite side of crowded AI flows, providing a natural cushion when high-beta AI names pull back."
+        },
+        "neutral": {
+          "zh": "独立行情，与 AI 算力主题基本无关",
+          "en": "Independent of AI Compute"
+        },
+        "neutral_desc": {
+          "zh": "涨跌主要由自身基本面或其他逻辑驱动，受 AI 算力主线起落的影响很小。",
+          "en": "Driven primarily by its own fundamentals with minimal sensitivity to swings in the AI compute trade."
+        }
       }
     },
     {
       "id": "high_dividend",
-      "name": "高股息防御主线",
-      "short_name": "高股息防御",
+      "name": {
+        "zh": "高股息防御主线",
+        "en": "High-Dividend & Defensive"
+      },
+      "short_name": {
+        "zh": "高股息防御",
+        "en": "Defensive Yield"
+      },
       "tickers": [
         "KO",
         "WMT",
@@ -100,36 +169,84 @@
       ],
       "orthogonal_benchmark": "^GSPC",
       "ui_labels": {
-        "positive": "偏重高股息防守阵营",
-        "positive_desc": "具备较强的红利与避险防守特征，市场趋于谨慎或偏好稳定现金流时，整体表现相对抗跌。",
-        "negative": "高弹性进攻风格",
-        "negative_desc": "与传统高股息防御板块常常呈现资金跷跷板效应，市场偏好进攻时弹性更大，但防守缓冲较弱。",
-        "neutral": "独立行情，与高股息防御主题基本无关",
-        "neutral_desc": "既不是典型的高股息防守风格，也未与防御型资金形成明显的反向轮动。"
+        "positive": {
+          "zh": "偏重高股息防守阵营",
+          "en": "Riding the Defensive Tailwind"
+        },
+        "positive_desc": {
+          "zh": "具备较强的红利与避险防守特征，市场趋于谨慎或偏好稳定现金流时，整体表现相对抗跌。",
+          "en": "Exhibits classic defensive yield behavior, holding up better when markets turn risk-off and investors favor steady cash flows."
+        },
+        "negative": {
+          "zh": "高弹性进攻风格",
+          "en": "Defensive Capital Rotation"
+        },
+        "negative_desc": {
+          "zh": "与传统高股息防御板块常常呈现资金跷跷板效应，市场偏好进攻时弹性更大，但防守缓冲较弱。",
+          "en": "Rotates opposite to traditional defensive yield names — offering stronger risk-on upside but less downside protection."
+        },
+        "neutral": {
+          "zh": "独立行情，与高股息防御主题基本无关",
+          "en": "Independent of Defensive Yield"
+        },
+        "neutral_desc": {
+          "zh": "既不是典型的高股息防守风格，也未与防御型资金形成明显的反向轮动。",
+          "en": "Neither tracks defensive dividend plays nor rotates inversely against safe-haven flows."
+        }
       }
     },
     {
       "id": "rate_sensitive",
-      "name": "利率敏感主线",
-      "short_name": "利率敏感",
+      "name": {
+        "zh": "利率敏感主线",
+        "en": "Rate-Sensitive Duration"
+      },
+      "short_name": {
+        "zh": "利率敏感",
+        "en": "Rate-Sensitive"
+      },
       "tickers": [
         "TLT",
         "XBI"
       ],
       "orthogonal_benchmark": "^GSPC",
       "ui_labels": {
-        "positive": "顺应降息预期（利率敏感）",
-        "positive_desc": "走势对利率预期变化高度敏感：降息预期升温或利率回落时容易走强，若利率飙升则会明显承压。",
-        "negative": "抗加息缓冲风格",
-        "negative_desc": "与利率敏感型资产呈资金跷跷板关系，在高利率环境下反而更有韧性，可对冲利率上行风险。",
-        "neutral": "独立行情，与利率敏感主题基本无关",
-        "neutral_desc": "受利率预期波动的直接牵引较弱，主要按自身行业周期与盈利节奏运行。"
+        "positive": {
+          "zh": "顺应降息预期（利率敏感）",
+          "en": "Riding Rate-Cut Tailwind"
+        },
+        "positive_desc": {
+          "zh": "走势对利率预期变化高度敏感：降息预期升温或利率回落时容易走强，若利率飙升则会明显承压。",
+          "en": "Highly sensitive to rate expectations: rallies when rate cuts are priced in or yields fall, and faces headwinds if yields spike."
+        },
+        "negative": {
+          "zh": "抗加息缓冲风格",
+          "en": "Rate-Hike Buffer Rotation"
+        },
+        "negative_desc": {
+          "zh": "与利率敏感型资产呈资金跷跷板关系，在高利率环境下反而更有韧性，可对冲利率上行风险。",
+          "en": "Moves opposite to long-duration rate-sensitive assets, holding up well when yields stay higher for longer."
+        },
+        "neutral": {
+          "zh": "独立行情，与利率敏感主题基本无关",
+          "en": "Independent of Rate Moves"
+        },
+        "neutral_desc": {
+          "zh": "受利率预期波动的直接牵引较弱，主要按自身行业周期与盈利节奏运行。",
+          "en": "Largely insulated from direct rate-expectation swings, trading mainly on its own earnings cycle."
+        }
       }
     },
     {
       "id": "domestic_consumption",
-      "name": "消费内需主线",
-      "short_name": "消费内需",
+      "name": {
+        "zh": "消费内需主线",
+        "en": "China Domestic Consumption"
+      },
+      "short_name": {
+        "zh": "消费内需",
+        "en": "China Demand"
+      },
       "tickers": [
         "0700.HK",
         "9988.HK",
@@ -138,36 +255,93 @@
       ],
       "orthogonal_benchmark": "000300.SS",
       "ui_labels": {
-        "positive": "绑定消费内需主线",
-        "positive_desc": "与大中华区消费复苏及稳内需预期深度同频，内需回暖时容易同步走强，偏弱时也会同步承压。",
-        "negative": "消费内需跷跷板",
-        "negative_desc": "与消费内需板块呈反向轮动特征，在内需景气度偏弱的阶段具备一定的分散对冲效果。",
-        "neutral": "独立行情，与消费内需主题基本无关",
-        "neutral_desc": "核心驱动力与国内消费内需主线关联度较低，走势相对独立。"
+        "positive": {
+          "zh": "绑定消费内需主线",
+          "en": "Riding China Demand Tailwind"
+        },
+        "positive_desc": {
+          "zh": "与大中华区消费复苏及稳内需预期深度同频，内需回暖时容易同步走强，偏弱时也会同步承压。",
+          "en": "Closely tied to Greater China consumer recovery and policy support — rallying on domestic demand rebounds and softening together when demand slows."
+        },
+        "negative": {
+          "zh": "消费内需跷跷板",
+          "en": "China Demand Rotation"
+        },
+        "negative_desc": {
+          "zh": "与消费内需板块呈反向轮动特征，在内需景气度偏弱的阶段具备一定的分散对冲效果。",
+          "en": "Rotates opposite to Chinese domestic consumption plays, offering diversification when domestic demand softens."
+        },
+        "neutral": {
+          "zh": "独立行情，与消费内需主题基本无关",
+          "en": "Independent of China Demand"
+        },
+        "neutral_desc": {
+          "zh": "核心驱动力与国内消费内需主线关联度较低，走势相对独立。",
+          "en": "Minimal direct linkage to Chinese consumer demand trends."
+        }
       }
     }
   ],
   "ui_copy": {
-    "hidden_cluster_tag": "隐性抱团",
-    "hidden_cluster_template": "你持有的 {stockA} 与 {stockB} 虽然属于不同行业，但剔除大盘涨跌后，{period}的联动度高达 {pct}%，实际上在同涨同跌，分散风险的效果有限。",
-    "insufficient_data_message": "该标的上市时间较短或暂无数据，暂不参与联动评估",
+    "hidden_cluster_tag": {
+      "zh": "隐性抱团",
+      "en": "Hidden Overlap"
+    },
+    "hidden_cluster_template": {
+      "zh": "你持有的 {stockA} 与 {stockB} 虽然属于不同行业，但剔除大盘涨跌后，{period}的联动度高达 {pct}%，实际上在同涨同跌，分散风险的效果有限。",
+      "en": "Although {stockA} and {stockB} sit in different sectors, after stripping out broad market moves their co-movement reached {pct}% over {period}. They effectively rise and fall together, limiting true diversification."
+    },
+    "insufficient_data_message": {
+      "zh": "该标的上市时间较短或暂无数据，暂不参与联动评估",
+      "en": "Recently listed or limited price history — excluded from co-movement scoring for now."
+    },
     "heatmap_legend": {
-      "strong_positive": "强同向联动",
-      "neutral": "独立波动",
-      "negative": "反向对冲"
+      "strong_positive": {
+        "zh": "强同向联动",
+        "en": "Strong Co-Movement"
+      },
+      "neutral": {
+        "zh": "独立波动",
+        "en": "Independent"
+      },
+      "negative": {
+        "zh": "反向对冲",
+        "en": "Offset / Hedge"
+      }
     },
     "radar_direction": {
-      "positive": "顺风车效应（正向联动）",
-      "negative": "资金跷跷板（反向对冲）",
-      "neutral": "关联不显著（独立波动）"
+      "positive": {
+        "zh": "顺风车效应（正向联动）",
+        "en": "Riding the Tailwind"
+      },
+      "negative": {
+        "zh": "资金跷跷板（反向对冲）",
+        "en": "Capital Rotation"
+      },
+      "neutral": {
+        "zh": "关联不显著（独立波动）",
+        "en": "Independent"
+      }
     }
   },
   "reference_stocks": {
     "NVDA": {
-      "name": "英伟达",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "英伟达",
+        "en": "NVIDIA"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -181,10 +355,22 @@
       }
     },
     "TSM": {
-      "name": "台积电",
-      "market": "美股(ADR)",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "台积电",
+        "en": "TSMC (ADR)"
+      },
+      "market": {
+        "zh": "美股(ADR)",
+        "en": "US (ADR)"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -198,10 +384,22 @@
       }
     },
     "AVGO": {
-      "name": "博通",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "博通",
+        "en": "Broadcom"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -215,10 +413,22 @@
       }
     },
     "AMD": {
-      "name": "AMD",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "AMD",
+        "en": "AMD"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -232,10 +442,22 @@
       }
     },
     "ANT": {
-      "name": "Anthropic",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "AI 模型与算力链",
+      "name": {
+        "zh": "Anthropic",
+        "en": "Anthropic"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 模型与算力链",
+        "en": "AI Models & Compute"
+      },
       "ipo_date": "2026-11-19",
       "factor_hints": {
         "ai_capex": 2,
@@ -249,10 +471,22 @@
       }
     },
     "MSFT": {
-      "name": "微软",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "微软",
+        "en": "Microsoft"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -266,10 +500,22 @@
       }
     },
     "GOOGL": {
-      "name": "谷歌",
-      "market": "美股",
-      "sector": "通信服务",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "谷歌",
+        "en": "Alphabet (Google)"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -283,10 +529,22 @@
       }
     },
     "AMZN": {
-      "name": "亚马逊",
-      "market": "美股",
-      "sector": "可选消费",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "亚马逊",
+        "en": "Amazon"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -300,10 +558,22 @@
       }
     },
     "META": {
-      "name": "Meta",
-      "market": "美股",
-      "sector": "通信服务",
-      "camp": "消费/广告平台",
+      "name": {
+        "zh": "Meta",
+        "en": "Meta Platforms"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "消费/广告平台",
+        "en": "Consumer & Ad Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -317,10 +587,22 @@
       }
     },
     "AAPL": {
-      "name": "苹果",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "苹果",
+        "en": "Apple"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -334,10 +616,22 @@
       }
     },
     "ORCL": {
-      "name": "甲骨文",
-      "market": "美股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "甲骨文",
+        "en": "Oracle"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -351,10 +645,22 @@
       }
     },
     "TSLA": {
-      "name": "特斯拉",
-      "market": "美股",
-      "sector": "可选消费",
-      "camp": "AI与智能出行",
+      "name": {
+        "zh": "特斯拉",
+        "en": "Tesla"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "AI与智能出行",
+        "en": "AI & Smart Mobility"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -368,10 +674,22 @@
       }
     },
     "SPCX": {
-      "name": "SpaceX",
-      "market": "美股",
-      "sector": "工业/航天与AI",
-      "camp": "AI与航天基建",
+      "name": {
+        "zh": "SpaceX",
+        "en": "SpaceX"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "工业/航天与AI",
+        "en": "Industrials / Space & AI"
+      },
+      "camp": {
+        "zh": "AI与航天基建",
+        "en": "AI & Space Infrastructure"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -385,10 +703,22 @@
       }
     },
     "VST": {
-      "name": "Vistra",
-      "market": "美股",
-      "sector": "公用事业",
-      "camp": "电力/基建外溢",
+      "name": {
+        "zh": "Vistra",
+        "en": "Vistra"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "公用事业",
+        "en": "Utilities"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -402,10 +732,22 @@
       }
     },
     "CEG": {
-      "name": "Constellation",
-      "market": "美股",
-      "sector": "公用事业",
-      "camp": "电力/基建外溢",
+      "name": {
+        "zh": "Constellation",
+        "en": "Constellation Energy"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "公用事业",
+        "en": "Utilities"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -419,10 +761,22 @@
       }
     },
     "VRT": {
-      "name": "Vertiv",
-      "market": "美股",
-      "sector": "工业",
-      "camp": "电力/基建外溢",
+      "name": {
+        "zh": "Vertiv",
+        "en": "Vertiv"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -436,10 +790,22 @@
       }
     },
     "ETN": {
-      "name": "伊顿",
-      "market": "美股",
-      "sector": "工业",
-      "camp": "电力/基建外溢",
+      "name": {
+        "zh": "伊顿",
+        "en": "Eaton"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -453,10 +819,22 @@
       }
     },
     "FCX": {
-      "name": "自由港",
-      "market": "美股",
-      "sector": "原材料",
-      "camp": "电力/基建外溢",
+      "name": {
+        "zh": "自由港",
+        "en": "Freeport-McMoRan"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "原材料",
+        "en": "Materials"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -470,10 +848,22 @@
       }
     },
     "WMT": {
-      "name": "沃尔玛",
-      "market": "美股",
-      "sector": "必选消费",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "沃尔玛",
+        "en": "Walmart"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -487,10 +877,22 @@
       }
     },
     "COST": {
-      "name": "好市多",
-      "market": "美股",
-      "sector": "必选消费",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "好市多",
+        "en": "Costco"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -504,10 +906,22 @@
       }
     },
     "KO": {
-      "name": "可口可乐",
-      "market": "美股",
-      "sector": "必选消费",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "可口可乐",
+        "en": "Coca-Cola"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -521,10 +935,22 @@
       }
     },
     "MCD": {
-      "name": "麦当劳",
-      "market": "美股",
-      "sector": "可选消费",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "麦当劳",
+        "en": "McDonald's"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -538,10 +964,22 @@
       }
     },
     "V": {
-      "name": "Visa",
-      "market": "美股",
-      "sector": "金融",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "Visa",
+        "en": "Visa"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -555,10 +993,22 @@
       }
     },
     "JPM": {
-      "name": "摩根大通",
-      "market": "美股",
-      "sector": "金融",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "摩根大通",
+        "en": "JPMorgan Chase"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -572,10 +1022,22 @@
       }
     },
     "XOM": {
-      "name": "埃克森美孚",
-      "market": "美股",
-      "sector": "能源",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "埃克森美孚",
+        "en": "Exxon Mobil"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "能源",
+        "en": "Energy"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -589,10 +1051,22 @@
       }
     },
     "CAT": {
-      "name": "卡特彼勒",
-      "market": "美股",
-      "sector": "工业",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "卡特彼勒",
+        "en": "Caterpillar"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -606,10 +1080,22 @@
       }
     },
     "LLY": {
-      "name": "礼来",
-      "market": "美股",
-      "sector": "医疗保健",
-      "camp": "防御/医疗",
+      "name": {
+        "zh": "礼来",
+        "en": "Eli Lilly"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "医疗保健",
+        "en": "Health Care"
+      },
+      "camp": {
+        "zh": "防御/医疗",
+        "en": "Defensive / Healthcare"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -623,10 +1109,22 @@
       }
     },
     "UNH": {
-      "name": "联合健康",
-      "market": "美股",
-      "sector": "医疗保健",
-      "camp": "防御/医疗",
+      "name": {
+        "zh": "联合健康",
+        "en": "UnitedHealth"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "医疗保健",
+        "en": "Health Care"
+      },
+      "camp": {
+        "zh": "防御/医疗",
+        "en": "Defensive / Healthcare"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -640,10 +1138,22 @@
       }
     },
     "LMT": {
-      "name": "洛克希德马丁",
-      "market": "美股",
-      "sector": "工业",
-      "camp": "防御/军工",
+      "name": {
+        "zh": "洛克希德马丁",
+        "en": "Lockheed Martin"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "防御/军工",
+        "en": "Defensive / Aerospace & Defense"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -657,10 +1167,22 @@
       }
     },
     "300308.SZ": {
-      "name": "中际旭创",
-      "market": "A股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "中际旭创",
+        "en": "Zhongji Innolight"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -674,10 +1196,22 @@
       }
     },
     "300750.SZ": {
-      "name": "宁德时代",
-      "market": "A股",
-      "sector": "工业",
-      "camp": "新能源与高端制造",
+      "name": {
+        "zh": "宁德时代",
+        "en": "CATL"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "新能源与高端制造",
+        "en": "EV & Clean Tech"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -691,10 +1225,22 @@
       }
     },
     "002594.SZ": {
-      "name": "比亚迪",
-      "market": "A股",
-      "sector": "可选消费",
-      "camp": "新能源与高端制造",
+      "name": {
+        "zh": "比亚迪",
+        "en": "BYD"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "新能源与高端制造",
+        "en": "EV & Clean Tech"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -708,10 +1254,22 @@
       }
     },
     "600519.SH": {
-      "name": "贵州茅台",
-      "market": "A股",
-      "sector": "必选消费",
-      "camp": "中国内需与红利",
+      "name": {
+        "zh": "贵州茅台",
+        "en": "Kweichow Moutai"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -725,10 +1283,22 @@
       }
     },
     "600900.SH": {
-      "name": "长江电力",
-      "market": "A股",
-      "sector": "公用事业",
-      "camp": "中国内需与红利",
+      "name": {
+        "zh": "长江电力",
+        "en": "Yangtze Power"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "公用事业",
+        "en": "Utilities"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -742,10 +1312,22 @@
       }
     },
     "601398.SH": {
-      "name": "工商银行",
-      "market": "A股",
-      "sector": "金融",
-      "camp": "中国内需与红利",
+      "name": {
+        "zh": "工商银行",
+        "en": "ICBC"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -759,10 +1341,22 @@
       }
     },
     "601899.SH": {
-      "name": "紫金矿业",
-      "market": "A股",
-      "sector": "原材料",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "紫金矿业",
+        "en": "Zijin Mining"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "原材料",
+        "en": "Materials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -776,10 +1370,22 @@
       }
     },
     "688981.SH": {
-      "name": "中芯国际",
-      "market": "A股",
-      "sector": "信息技术",
-      "camp": "国产替代/自主可控",
+      "name": {
+        "zh": "中芯国际",
+        "en": "SMIC"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "国产替代/自主可控",
+        "en": "China Tech Self-Reliance"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -793,10 +1399,22 @@
       }
     },
     "8035.T": {
-      "name": "东京电子",
-      "market": "日股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "东京电子",
+        "en": "Tokyo Electron"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -810,10 +1428,22 @@
       }
     },
     "6857.T": {
-      "name": "爱德万测试",
-      "market": "日股",
-      "sector": "信息技术",
-      "camp": "AI 算力链",
+      "name": {
+        "zh": "爱德万测试",
+        "en": "Advantest"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 2,
@@ -827,10 +1457,22 @@
       }
     },
     "7203.T": {
-      "name": "丰田汽车",
-      "market": "日股",
-      "sector": "可选消费",
-      "camp": "日股出口制造",
+      "name": {
+        "zh": "丰田汽车",
+        "en": "Toyota Motor"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "日股出口制造",
+        "en": "Japan Export Manufacturing"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -844,10 +1486,22 @@
       }
     },
     "8058.T": {
-      "name": "三菱商事",
-      "market": "日股",
-      "sector": "工业",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "三菱商事",
+        "en": "Mitsubishi Corp"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -861,10 +1515,22 @@
       }
     },
     "8306.T": {
-      "name": "三菱UFJ金融",
-      "market": "日股",
-      "sector": "金融",
-      "camp": "日本加息/再通胀",
+      "name": {
+        "zh": "三菱UFJ金融",
+        "en": "Mitsubishi UFJ (MUFG)"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "日本加息/再通胀",
+        "en": "Japan Reflation & Rate Hike"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -878,10 +1544,22 @@
       }
     },
     "6758.T": {
-      "name": "索尼集团",
-      "market": "日股",
-      "sector": "可选消费",
-      "camp": "消费/文娱IP",
+      "name": {
+        "zh": "索尼集团",
+        "en": "Sony Group"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/文娱IP",
+        "en": "Consumer & Gaming IP"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -895,10 +1573,22 @@
       }
     },
     "7974.T": {
-      "name": "任天堂",
-      "market": "日股",
-      "sector": "通信服务",
-      "camp": "消费/文娱IP",
+      "name": {
+        "zh": "任天堂",
+        "en": "Nintendo"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "消费/文娱IP",
+        "en": "Consumer & Gaming IP"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -912,10 +1602,22 @@
       }
     },
     "9983.T": {
-      "name": "迅销(优衣库)",
-      "market": "日股",
-      "sector": "可选消费",
-      "camp": "消费/平台",
+      "name": {
+        "zh": "迅销(优衣库)",
+        "en": "Fast Retailing (Uniqlo)"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -929,10 +1631,22 @@
       }
     },
     "0700.HK": {
-      "name": "腾讯控股",
-      "market": "港股",
-      "sector": "通信服务",
-      "camp": "中国互联网与科技",
+      "name": {
+        "zh": "腾讯控股",
+        "en": "Tencent"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "中国互联网与科技",
+        "en": "China Internet & Tech"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -946,10 +1660,22 @@
       }
     },
     "9988.HK": {
-      "name": "阿里巴巴",
-      "market": "港股",
-      "sector": "可选消费",
-      "camp": "中国互联网与科技",
+      "name": {
+        "zh": "阿里巴巴",
+        "en": "Alibaba"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "中国互联网与科技",
+        "en": "China Internet & Tech"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 1,
@@ -963,10 +1689,22 @@
       }
     },
     "1810.HK": {
-      "name": "小米集团",
-      "market": "港股",
-      "sector": "信息技术",
-      "camp": "消费与智能出行",
+      "name": {
+        "zh": "小米集团",
+        "en": "Xiaomi"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "消费与智能出行",
+        "en": "Consumer Electronics & EV"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -980,10 +1718,22 @@
       }
     },
     "0941.HK": {
-      "name": "中国移动",
-      "market": "港股",
-      "sector": "通信服务",
-      "camp": "中国内需与红利",
+      "name": {
+        "zh": "中国移动",
+        "en": "China Mobile"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -997,10 +1747,22 @@
       }
     },
     "0883.HK": {
-      "name": "中国海洋石油",
-      "market": "港股",
-      "sector": "能源",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "中国海洋石油",
+        "en": "CNOOC"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "sector": {
+        "zh": "能源",
+        "en": "Energy"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -1014,10 +1776,22 @@
       }
     },
     "0005.HK": {
-      "name": "汇丰控股",
-      "market": "港股",
-      "sector": "金融",
-      "camp": "周期/金融/能源",
+      "name": {
+        "zh": "汇丰控股",
+        "en": "HSBC Holdings"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -1031,10 +1805,22 @@
       }
     },
     "TLT": {
-      "name": "长期美债ETF",
-      "market": "全球对冲",
-      "sector": "债券",
-      "camp": "对冲资产",
+      "name": {
+        "zh": "长期美债ETF",
+        "en": "20+ Yr Treasury ETF"
+      },
+      "market": {
+        "zh": "全球对冲",
+        "en": "Global Hedge"
+      },
+      "sector": {
+        "zh": "债券",
+        "en": "Fixed Income"
+      },
+      "camp": {
+        "zh": "对冲资产",
+        "en": "Hedge Assets"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": -1,
@@ -1048,10 +1834,22 @@
       }
     },
     "GLD": {
-      "name": "黄金ETF",
-      "market": "全球对冲",
-      "sector": "大宗商品",
-      "camp": "对冲资产",
+      "name": {
+        "zh": "黄金ETF",
+        "en": "Gold ETF"
+      },
+      "market": {
+        "zh": "全球对冲",
+        "en": "Global Hedge"
+      },
+      "sector": {
+        "zh": "大宗商品",
+        "en": "Commodities"
+      },
+      "camp": {
+        "zh": "对冲资产",
+        "en": "Hedge Assets"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -1065,10 +1863,22 @@
       }
     },
     "SHV": {
-      "name": "短期美债ETF",
-      "market": "全球对冲",
-      "sector": "现金等价物",
-      "camp": "对冲资产",
+      "name": {
+        "zh": "短期美债ETF",
+        "en": "Short Treasury ETF"
+      },
+      "market": {
+        "zh": "全球对冲",
+        "en": "Global Hedge"
+      },
+      "sector": {
+        "zh": "现金等价物",
+        "en": "Cash Equivalents"
+      },
+      "camp": {
+        "zh": "对冲资产",
+        "en": "Hedge Assets"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,
@@ -1082,10 +1892,22 @@
       }
     },
     "XBI": {
-      "name": "标普生物科技ETF",
-      "market": "美股",
-      "sector": "医疗保健",
-      "camp": "长久期主题参照",
+      "name": {
+        "zh": "标普生物科技ETF",
+        "en": "S&P Biotech ETF"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "sector": {
+        "zh": "医疗保健",
+        "en": "Health Care"
+      },
+      "camp": {
+        "zh": "长久期主题参照",
+        "en": "Long-Duration Reference"
+      },
       "ipo_date": null,
       "factor_hints": {
         "ai_capex": 0,

@@ -3,9 +3,8 @@
  *
  * 职责边界：
  * 1. 调用纯数学层（core/quant_math.ts）对加载层（services/data_loader.ts）的数据执行计算。
- * 2. 结合配置层（config/market_universe.json）的文案模板，将所有统计指标彻底翻译为普通投资者一眼能懂的
- *    自然语言结论、百分比联动度与风格标签。
- * 3. 输出给前端视图的数据对象中，严禁直接暴露“残差 / β 系数 / p 值 / Spearman / OLS”等统计学黑话。
+ * 2. 结合配置层（config/market_universe.json）的双语模板与 lang 参数，将所有统计指标彻底翻译为
+ *    普通投资者一眼能懂的自然语言结论（中文或英文），严禁向前端暴露任何统计学术语。
  */
 
 import type { Asset } from '@/data/portfolioData';
@@ -14,8 +13,10 @@ import {
   computeWeightedPortfolioResiduals,
   regressOnFactors,
 } from '@/core/quant_math';
+import { pickText, type Lang } from '@/i18n';
 import {
   MARKET_UNIVERSE,
+  getLocalizedStockField,
   loadWindowDataSync,
   resolveMarketConfig,
   type RollingWindowWeeks,
@@ -34,13 +35,9 @@ export interface TranslatedHeatmapCell {
   tickerA: string;
   tickerB: string;
   band: LinkageBand;
-  /** 百分比联动度展示文本（例如 "+74%"、"-38%"、"暂不评估"） */
   displayText: string;
-  /** 简短人话状态标签（强同向联动 / 独立波动 / 反向对冲等） */
   bandLabel: string;
-  /** 是否触发跨行业隐性抱团高亮 */
   isHiddenCluster: boolean;
-  /** 单元格悬停或点击时显示的完整白话解读 */
   plainSummary: string;
 }
 
@@ -49,11 +46,14 @@ export interface HiddenClusterAlertCard {
   tag: string;
   assetA: Asset;
   assetB: Asset;
-  /** 转化后的百分比联动度（0~100） */
+  nameA: string;
+  nameB: string;
+  sectorA: string;
+  sectorB: string;
+  marketA: string;
+  marketB: string;
   linkagePct: number;
-  /** 直接面向普通投资者的白话预警文案 */
   message: string;
-  /** 所属市场提示 */
   marketNote: string;
 }
 
@@ -64,17 +64,11 @@ export interface TranslatedThemeCard {
   themeName: string;
   shortName: string;
   tendency: ThemeTendency;
-  /** 是否属于有实际驱动力的显著风格（不显著的在前端自动置灰折叠） */
   isSignificant: boolean;
-  /** 归一化后的可视化柱长（-100 到 +100，向右顺风车、向左跷跷板，不暴露原始统计系数） */
   barScore: number;
-  /** 直观的风格标签（例如“搭上 AI 顺风车”、“AI 资金跷跷板”） */
   headlineLabel: string;
-  /** 方向大白话标签（顺风车效应 / 资金跷跷板 / 独立波动） */
   directionBadge: string;
-  /** 点击柱条后展开的白话详细解读 */
   plainDescription: string;
-  /** 该主题篮子的代表标的中文名或代码 */
   representativeNames: string[];
 }
 
@@ -85,6 +79,7 @@ export interface UnavailableAssetNotice {
 }
 
 export interface TranslatedPortfolioAnalysis {
+  lang: Lang;
   windowWeeks: RollingWindowWeeks;
   windowLabel: string;
   periodPhrase: string;
@@ -107,31 +102,80 @@ export interface TranslatedPortfolioAnalysis {
   };
 }
 
-/** 根据配置中的模板替换占位符 */
+const BAND_LABELS: Record<Lang, Record<'mild_positive' | 'mild_negative' | 'self' | 'unavailable', string>> = {
+  zh: {
+    mild_positive: '偏同向联动',
+    mild_negative: '偏反向分散',
+    self: '同一标的',
+    unavailable: '数据不足',
+  },
+  en: {
+    mild_positive: 'Mild Co-Move',
+    mild_negative: 'Mild Offset',
+    self: 'Self',
+    unavailable: 'N/A',
+  },
+};
+
+const CELL_TEXT_TEMPLATES: Record<
+  Lang,
+  {
+    selfDisplay: string;
+    unavailableDisplay: string;
+    selfSummary: string;
+    unavailablePairSummary: string;
+    mildPosSummary: string;
+    negSummary: string;
+    neutralSummary: string;
+    sameMarketNote: string;
+    crossMarketNote: string;
+    unavailableThemeLabel: string;
+    unavailableThemeBadge: string;
+  }
+> = {
+  zh: {
+    selfDisplay: '自身',
+    unavailableDisplay: '暂不评估',
+    selfSummary: '「{name}」已剔除所属{bench}的整体涨跌影响。',
+    unavailablePairSummary: '「{nameA}」与「{nameB}」之间无法配对评估：{reason}',
+    mildPosSummary: '剔除各自大盘涨跌后，「{nameA}」与「{nameB}」{period}同向联动度为 {pct}%（{label}）。',
+    negSummary: '剔除各自大盘涨跌后，「{nameA}」与「{nameB}」{period}呈反向走势（反向联动 {pct}%），有一定对冲分散效果。',
+    neutralSummary: '剔除各自大盘涨跌后，「{nameA}」与「{nameB}」{period}走势基本独立，分散效果较好。',
+    sameMarketNote: '同属{mktA}，跨「{secA} / {secB}」两个传统行业',
+    crossMarketNote: '横跨{mktA}与{mktB}，表面分属「{secA} / {secB}」',
+    unavailableThemeLabel: '暂不参与风格评估',
+    unavailableThemeBadge: '数据不足',
+  },
+  en: {
+    selfDisplay: 'Self',
+    unavailableDisplay: 'N/A',
+    selfSummary: 'Broad index swings from {bench} have been stripped out for {name}.',
+    unavailablePairSummary: 'Cannot evaluate co-movement between {nameA} and {nameB}: {reason}',
+    mildPosSummary: 'After stripping broad market moves, {nameA} and {nameB} moved together {pct}% of the way over {period} ({label}).',
+    negSummary: 'After stripping broad market moves, {nameA} and {nameB} moved inversely ({pct}% offset) over {period}, adding diversification.',
+    neutralSummary: 'After stripping broad market moves, {nameA} and {nameB} traded largely independently over {period}.',
+    sameMarketNote: 'Both in {mktA}, across {secA} & {secB} sectors',
+    crossMarketNote: 'Spans {mktA} & {mktB} across {secA} / {secB}',
+    unavailableThemeLabel: 'Excluded (insufficient data)',
+    unavailableThemeBadge: 'Unavailable',
+  },
+};
+
 function formatTemplate(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) =>
     vars[key] !== undefined ? String(vars[key]) : '',
   );
 }
 
-/** 将相关系数映射为普通用户可直觉理解的分档标签 */
-function classifyLinkageBand(corr: number): { band: LinkageBand; label: string } {
+function classifyLinkageBand(corr: number, lang: Lang): { band: LinkageBand; label: string } {
   const legend = MARKET_UNIVERSE.ui_copy.heatmap_legend;
-  if (corr > 0.5) return { band: 'strong_positive', label: legend.strong_positive };
-  if (corr >= 0.25) return { band: 'mild_positive', label: '偏同向联动' };
-  if (corr > -0.25) return { band: 'neutral', label: legend.neutral };
-  if (corr > -0.5) return { band: 'mild_negative', label: '偏反向分散' };
-  return { band: 'strong_negative', label: legend.negative };
+  if (corr > 0.5) return { band: 'strong_positive', label: pickText(legend.strong_positive, lang) };
+  if (corr >= 0.25) return { band: 'mild_positive', label: BAND_LABELS[lang].mild_positive };
+  if (corr > -0.25) return { band: 'neutral', label: pickText(legend.neutral, lang) };
+  if (corr > -0.5) return { band: 'mild_negative', label: BAND_LABELS[lang].mild_negative };
+  return { band: 'strong_negative', label: pickText(legend.negative, lang) };
 }
 
-/**
- * 将纯数值主题暴露指标翻译为去统计学化的风格卡片
- *
- * 严格遵循翻译规则：
- * - beta > 0.3 且 p < 0.1  -> 正向顺风车（ui_labels.positive）
- * - beta < -0.3 且 p < 0.1 -> 负向资金跷跷板（ui_labels.negative）
- * - p >= 0.1 或 |beta| <= 0.3 -> 中性独立行情（ui_labels.neutral，前端自动置灰折叠）
- */
 function translateThemeExposures(
   metricsByThemeId: Record<
     string,
@@ -141,26 +185,30 @@ function translateThemeExposures(
       pValue: number | null;
     }
   >,
+  lang: Lang,
 ): TranslatedThemeCard[] {
   const { theme_min_abs_beta, theme_max_p_value } = MARKET_UNIVERSE.thresholds;
   const copy = MARKET_UNIVERSE.ui_copy;
   const refStocks = MARKET_UNIVERSE.reference_stocks;
+  const tmpl = CELL_TEXT_TEMPLATES[lang];
 
   return MARKET_UNIVERSE.themes.map((theme) => {
     const metric = metricsByThemeId[theme.id];
-    const representativeNames = theme.tickers.map((t) => refStocks[t]?.name ?? t);
+    const representativeNames = theme.tickers.map((t) =>
+      refStocks[t] ? pickText(refStocks[t].name, lang) : t,
+    );
 
     if (!metric || metric.status !== 'ok' || metric.beta === null || metric.pValue === null) {
       return {
         themeId: theme.id,
-        themeName: theme.name,
-        shortName: theme.short_name,
+        themeName: pickText(theme.name, lang),
+        shortName: pickText(theme.short_name, lang),
         tendency: 'unavailable',
         isSignificant: false,
         barScore: 0,
-        headlineLabel: '暂不参与风格评估',
-        directionBadge: '数据不足',
-        plainDescription: copy.insufficient_data_message,
+        headlineLabel: tmpl.unavailableThemeLabel,
+        directionBadge: tmpl.unavailableThemeBadge,
+        plainDescription: pickText(copy.insufficient_data_message, lang),
         representativeNames,
       };
     }
@@ -168,18 +216,17 @@ function translateThemeExposures(
     const { beta, pValue } = metric;
 
     if (beta > theme_min_abs_beta && pValue < theme_max_p_value) {
-      // 将显著正向驱动强度映射至 +25 ~ +100 的可视化得分（不直接暴露原始统计系数）
       const score = Math.round(Math.min(100, Math.max(25, (beta / 1.2) * 85)));
       return {
         themeId: theme.id,
-        themeName: theme.name,
-        shortName: theme.short_name,
+        themeName: pickText(theme.name, lang),
+        shortName: pickText(theme.short_name, lang),
         tendency: 'positive',
         isSignificant: true,
         barScore: score,
-        headlineLabel: theme.ui_labels.positive,
-        directionBadge: copy.radar_direction.positive,
-        plainDescription: theme.ui_labels.positive_desc,
+        headlineLabel: pickText(theme.ui_labels.positive, lang),
+        directionBadge: pickText(copy.radar_direction.positive, lang),
+        plainDescription: pickText(theme.ui_labels.positive_desc, lang),
         representativeNames,
       };
     }
@@ -188,78 +235,75 @@ function translateThemeExposures(
       const score = -Math.round(Math.min(100, Math.max(25, (Math.abs(beta) / 1.2) * 85)));
       return {
         themeId: theme.id,
-        themeName: theme.name,
-        shortName: theme.short_name,
+        themeName: pickText(theme.name, lang),
+        shortName: pickText(theme.short_name, lang),
         tendency: 'negative',
         isSignificant: true,
         barScore: score,
-        headlineLabel: theme.ui_labels.negative,
-        directionBadge: copy.radar_direction.negative,
-        plainDescription: theme.ui_labels.negative_desc,
+        headlineLabel: pickText(theme.ui_labels.negative, lang),
+        directionBadge: pickText(copy.radar_direction.negative, lang),
+        plainDescription: pickText(theme.ui_labels.negative_desc, lang),
         representativeNames,
       };
     }
 
-    // 不显著或幅度过弱：归类为独立行情，前端自动置灰折叠
     const mildScore = Math.round(Math.max(-14, Math.min(14, beta * 18)));
     return {
       themeId: theme.id,
-      themeName: theme.name,
-      shortName: theme.short_name,
+      themeName: pickText(theme.name, lang),
+      shortName: pickText(theme.short_name, lang),
       tendency: 'neutral',
       isSignificant: false,
       barScore: mildScore,
-      headlineLabel: theme.ui_labels.neutral,
-      directionBadge: copy.radar_direction.neutral,
-      plainDescription: theme.ui_labels.neutral_desc,
+      headlineLabel: pickText(theme.ui_labels.neutral, lang),
+      directionBadge: pickText(copy.radar_direction.neutral, lang),
+      plainDescription: pickText(theme.ui_labels.neutral_desc, lang),
       representativeNames,
     };
   });
 }
 
-/**
- * 主翻译入口：生成完全“去统计学化”的前端分析视图数据
- */
 export function buildTranslatedPortfolioAnalysis(
   selectedAssets: Asset[],
   amounts: Record<string, number>,
   windowWeeks: RollingWindowWeeks,
+  lang: Lang = 'zh',
 ): TranslatedPortfolioAnalysis {
   const tickers = selectedAssets.map((a) => a.ticker);
   const windowCfg =
     MARKET_UNIVERSE.alignment.windows.find((w) => w.weeks === windowWeeks) ??
     MARKET_UNIVERSE.alignment.windows[0];
+  const windowLabel = pickText(windowCfg.label, lang);
+  const periodPhrase = pickText(windowCfg.period_phrase, lang);
   const thresholds = MARKET_UNIVERSE.thresholds;
   const copy = MARKET_UNIVERSE.ui_copy;
+  const tmpl = CELL_TEXT_TEMPLATES[lang];
+  const insufficientMsg = pickText(copy.insufficient_data_message, lang);
 
-  // 1. 从冷热加载层获取对齐后的周频数据与预计算因子
   const loaded = loadWindowDataSync(tickers, windowWeeks);
 
-  // 2. 识别持仓覆盖的市场列表
   const regionSet = new Set<string>();
   const marketLabels: string[] = [];
   for (const a of selectedAssets) {
     const { region, market } = resolveMarketConfig(a.ticker);
     if (!regionSet.has(region)) {
       regionSet.add(region);
-      marketLabels.push(market.label);
+      marketLabels.push(pickText(market.label, lang));
     }
   }
 
-  // 3. 收集上市时间较短或暂无数据的标的（友好提示，不影响其他标的）
   const unavailableAssets: UnavailableAssetNotice[] = [];
   for (const a of selectedAssets) {
     const res = loaded.residualsByTicker[a.ticker];
     if (!res || res.status !== 'ok') {
       unavailableAssets.push({
         ticker: a.ticker,
-        name: a.name,
-        message: copy.insufficient_data_message,
+        name: getLocalizedStockField(a.ticker, 'name', a.name, lang),
+        message: insufficientMsg,
       });
     }
   }
 
-  // 4. 调用纯数学层计算两两配对联动度矩阵，并翻译为百分比热力图 + 跨行业“隐性抱团”预警卡片
   const rawMatrix = computePairwiseSpearmanMatrix(
     tickers,
     loaded.residualsByTicker,
@@ -272,24 +316,31 @@ export function buildTranslatedPortfolioAnalysis(
 
   for (let i = 0; i < selectedAssets.length; i++) {
     const a = selectedAssets[i];
+    const nameA = getLocalizedStockField(a.ticker, 'name', a.name, lang);
+    const sectorA = getLocalizedStockField(a.ticker, 'sector', a.gics_sector, lang);
+    const marketA = getLocalizedStockField(a.ticker, 'market', a.market, lang);
     heatmapCells[a.ticker] = {};
 
     for (let j = 0; j < selectedAssets.length; j++) {
       const b = selectedAssets[j];
+      const nameB = getLocalizedStockField(b.ticker, 'name', b.name, lang);
+      const sectorB = getLocalizedStockField(b.ticker, 'sector', b.gics_sector, lang);
+      const marketB = getLocalizedStockField(b.ticker, 'market', b.market, lang);
       const cell = rawMatrix[a.ticker]?.[b.ticker];
 
       if (i === j) {
         const selfOk = cell?.status === 'self';
+        const benchName = pickText(resolveMarketConfig(a.ticker).market.benchmark_name, lang);
         heatmapCells[a.ticker][b.ticker] = {
           tickerA: a.ticker,
           tickerB: b.ticker,
           band: selfOk ? 'self' : 'unavailable',
-          displayText: selfOk ? '自身' : '暂不评估',
-          bandLabel: selfOk ? '同一标的' : '数据不足',
+          displayText: selfOk ? tmpl.selfDisplay : tmpl.unavailableDisplay,
+          bandLabel: selfOk ? BAND_LABELS[lang].self : BAND_LABELS[lang].unavailable,
           isHiddenCluster: false,
           plainSummary: selfOk
-            ? `「${a.name}」已剔除所属${resolveMarketConfig(a.ticker).market.benchmark_name}的整体涨跌影响。`
-            : `「${a.name}」：${copy.insufficient_data_message}`,
+            ? formatTemplate(tmpl.selfSummary, { name: nameA, bench: benchName })
+            : `${nameA}: ${insufficientMsg}`,
         };
         continue;
       }
@@ -299,10 +350,14 @@ export function buildTranslatedPortfolioAnalysis(
           tickerA: a.ticker,
           tickerB: b.ticker,
           band: 'unavailable',
-          displayText: '暂不评估',
-          bandLabel: '数据不足',
+          displayText: tmpl.unavailableDisplay,
+          bandLabel: BAND_LABELS[lang].unavailable,
           isHiddenCluster: false,
-          plainSummary: `「${a.name}」与「${b.name}」之间无法配对评估：${copy.insufficient_data_message}`,
+          plainSummary: formatTemplate(tmpl.unavailablePairSummary, {
+            nameA,
+            nameB,
+            reason: insufficientMsg,
+          }),
         };
         continue;
       }
@@ -310,22 +365,37 @@ export function buildTranslatedPortfolioAnalysis(
       const corr = cell.corr;
       const pct = Math.round(corr * 100);
       const absPct = Math.abs(pct);
-      const { band, label } = classifyLinkageBand(corr);
+      const { band, label } = classifyLinkageBand(corr, lang);
       const diffSector = a.gics_sector !== b.gics_sector;
       const isHiddenCluster = diffSector && corr > thresholds.hidden_cluster_corr;
 
       const plainSummary = isHiddenCluster
-        ? formatTemplate(copy.hidden_cluster_template, {
-            stockA: `「${a.name}（${a.gics_sector}）」`,
-            stockB: `「${b.name}（${b.gics_sector}）」`,
-            period: windowCfg.period_phrase,
+        ? formatTemplate(pickText(copy.hidden_cluster_template, lang), {
+            stockA: `${nameA} (${sectorA})`,
+            stockB: `${nameB} (${sectorB})`,
+            period: periodPhrase,
             pct: absPct,
           })
         : corr > 0.25
-          ? `剔除各自大盘涨跌后，「${a.name}」与「${b.name}」${windowCfg.period_phrase}同向联动度为 ${absPct}%（${label}）。`
+          ? formatTemplate(tmpl.mildPosSummary, {
+              nameA,
+              nameB,
+              period: periodPhrase,
+              pct: absPct,
+              label,
+            })
           : corr < -0.25
-            ? `剔除各自大盘涨跌后，「${a.name}」与「${b.name}」${windowCfg.period_phrase}呈反向走势（反向联动 ${absPct}%），有一定对冲分散效果。`
-            : `剔除各自大盘涨跌后，「${a.name}」与「${b.name}」${windowCfg.period_phrase}走势基本独立，分散效果较好。`;
+            ? formatTemplate(tmpl.negSummary, {
+                nameA,
+                nameB,
+                period: periodPhrase,
+                pct: absPct,
+              })
+            : formatTemplate(tmpl.neutralSummary, {
+                nameA,
+                nameB,
+                period: periodPhrase,
+              });
 
       heatmapCells[a.ticker][b.ticker] = {
         tickerA: a.ticker,
@@ -338,19 +408,25 @@ export function buildTranslatedPortfolioAnalysis(
       };
 
       if (j > i && isHiddenCluster) {
-        const mktA = resolveMarketConfig(a.ticker).market.label;
-        const mktB = resolveMarketConfig(b.ticker).market.label;
+        const mktA = pickText(resolveMarketConfig(a.ticker).market.label, lang);
+        const mktB = pickText(resolveMarketConfig(b.ticker).market.label, lang);
         hiddenClusterAlerts.push({
           id: `${a.ticker}__${b.ticker}`,
-          tag: copy.hidden_cluster_tag,
+          tag: pickText(copy.hidden_cluster_tag, lang),
           assetA: a,
           assetB: b,
+          nameA,
+          nameB,
+          sectorA,
+          sectorB,
+          marketA,
+          marketB,
           linkagePct: absPct,
           message: plainSummary,
           marketNote:
             mktA === mktB
-              ? `同属${mktA}，跨「${a.gics_sector} / ${b.gics_sector}」两个传统行业`
-              : `横跨${mktA}与${mktB}，表面分属「${a.gics_sector} / ${b.gics_sector}」`,
+              ? formatTemplate(tmpl.sameMarketNote, { mktA, secA: sectorA, secB: sectorB })
+              : formatTemplate(tmpl.crossMarketNote, { mktA, mktB, secA: sectorA, secB: sectorB }),
         });
       }
     }
@@ -358,7 +434,6 @@ export function buildTranslatedPortfolioAnalysis(
 
   hiddenClusterAlerts.sort((x, y) => y.linkagePct - x.linkagePct);
 
-  // 5. 计算整体持仓组合（市值加权）与单只持仓股的主题驱动，并翻译为自然语言风格卡片
   const portfolioResiduals = computeWeightedPortfolioResiduals(
     tickers,
     amounts,
@@ -371,7 +446,7 @@ export function buildTranslatedPortfolioAnalysis(
     loaded.allowedWeeks,
     thresholds.min_valid_weeks,
   );
-  const portfolioThemes = translateThemeExposures(rawPortfolioThemes);
+  const portfolioThemes = translateThemeExposures(rawPortfolioThemes, lang);
 
   const assetThemesByTicker: Record<string, TranslatedThemeCard[]> = {};
   for (const a of selectedAssets) {
@@ -382,13 +457,14 @@ export function buildTranslatedPortfolioAnalysis(
       loaded.allowedWeeks,
       thresholds.min_valid_weeks,
     );
-    assetThemesByTicker[a.ticker] = translateThemeExposures(rawAssetThemes);
+    assetThemesByTicker[a.ticker] = translateThemeExposures(rawAssetThemes, lang);
   }
 
   return {
+    lang,
     windowWeeks,
-    windowLabel: windowCfg.label,
-    periodPhrase: windowCfg.period_phrase,
+    windowLabel,
+    periodPhrase,
     isCrossMarket: regionSet.size > 1,
     marketLabels,
     unavailableAssets,
@@ -397,14 +473,14 @@ export function buildTranslatedPortfolioAnalysis(
     portfolioThemes,
     assetThemesByTicker,
     legendLabels: {
-      strongPositive: copy.heatmap_legend.strong_positive,
-      neutral: copy.heatmap_legend.neutral,
-      negative: copy.heatmap_legend.negative,
+      strongPositive: pickText(copy.heatmap_legend.strong_positive, lang),
+      neutral: pickText(copy.heatmap_legend.neutral, lang),
+      negative: pickText(copy.heatmap_legend.negative, lang),
     },
     directionLabels: {
-      positive: copy.radar_direction.positive,
-      negative: copy.radar_direction.negative,
-      neutral: copy.radar_direction.neutral,
+      positive: pickText(copy.radar_direction.positive, lang),
+      negative: pickText(copy.radar_direction.negative, lang),
+      neutral: pickText(copy.radar_direction.neutral, lang),
     },
   };
 }

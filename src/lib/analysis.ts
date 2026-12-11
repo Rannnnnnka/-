@@ -1,5 +1,8 @@
 import { assets, edges, factors, FACTOR_IDS } from '@/data/portfolioData';
 import type { Asset, Edge } from '@/data/portfolioData';
+import { getEdgeI18n, FACTOR_I18N } from '@/data/bilingualCatalog';
+import { translateKey, type Lang } from '@/i18n';
+import { getLocalizedStockField } from '@/services/data_loader';
 
 export interface RelationLine {
   key: string;
@@ -13,15 +16,23 @@ export interface RelationLine {
 }
 
 export function marketBadgeColor(market: string): string {
-  if (market.startsWith('美股')) return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-  if (market === 'A股') return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-  if (market === '日股') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-  if (market === '港股') return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+  if (market.startsWith('美股') || market.startsWith('US')) {
+    return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+  }
+  if (market === 'A股' || market === 'China A') {
+    return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+  }
+  if (market === '日股' || market === 'Japan') {
+    return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+  }
+  if (market === '港股' || market === 'Hong Kong') {
+    return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+  }
   return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
 }
 
 /** 已选标的之间的全部连线：edges 优先，其次隐形宏观共振（同因子同向 |2|） */
-export function buildRelations(selected: Asset[]): RelationLine[] {
+export function buildRelations(selected: Asset[], lang: Lang = 'zh'): RelationLine[] {
   const tickers = new Set(selected.map((a) => a.ticker));
   const lines: RelationLine[] = [];
   const seen = new Set<string>();
@@ -33,14 +44,15 @@ export function buildRelations(selected: Asset[]): RelationLine[] {
       const key = pairKey(e.source, e.target);
       if (seen.has(key)) continue;
       seen.add(key);
+      const localized = getEdgeI18n(e.source, e.target, lang);
       lines.push({
         key: `edge-${e.source}-${e.target}`,
         a: e.source,
         b: e.target,
         kind: 'edge',
         polarity: e.polarity,
-        relationType: e.relation_type,
-        explanation: e.explanation,
+        relationType: localized?.relation_type ?? e.relation_type,
+        explanation: localized?.explanation ?? e.explanation,
         strength: e.strength,
       });
     }
@@ -57,13 +69,18 @@ export function buildRelations(selected: Asset[]): RelationLine[] {
       );
       if (shared) {
         const f = factors.find((x) => x.id === shared);
+        const factorName = f ? FACTOR_I18N[f.id]?.name[lang] ?? f.name : shared;
+        const sign = a.factors[shared] > 0 ? '+2' : '-2';
         lines.push({
           key: `macro-${a.ticker}-${b.ticker}`,
           a: a.ticker,
           b: b.ticker,
           kind: 'macro',
-          relationType: '隐形宏观共振',
-          explanation: `两只股票在「${f ? f.name : shared}」这个宏观因素上同向共振（同为${a.factors[shared] > 0 ? '+2' : '-2'}），一荣俱荣、一损俱损。`,
+          relationType: translateKey(lang, 'graph.macroRelationType'),
+          explanation: translateKey(lang, 'graph.macroExplanation', {
+            factor: factorName,
+            sign,
+          }),
           strength: 3,
         });
       }
@@ -92,24 +109,23 @@ export interface Diagnosis {
   concentrationPenalty: number;
 }
 
-/**
- * 真实分散度得分（资金权重加权版）：
- * 同一 true_camp 的资金集中度扣分 + 隐形宏观共振扣分 - 替代/对冲加分。
- * weights: ticker -> 投入金额（内部自动归一化）。
- */
-export function diagnose(selected: Asset[], weights: Record<string, number>): Diagnosis {
+export function diagnose(
+  selected: Asset[],
+  weights: Record<string, number>,
+  lang: Lang = 'zh',
+): Diagnosis {
   const n = selected.length;
   const totalAmt = selected.reduce((s, a) => s + (weights[a.ticker] ?? 0), 0);
   if (n === 0 || totalAmt <= 0) {
     return {
       score: 0,
-      grade: '—',
+      grade: translateKey(lang, 'diagnosis.grade.empty'),
       gradeColor: 'text-slate-400',
       markets: [],
       sectors: [],
       camps: [],
       topCamp: null,
-      headline: '请先选择持仓，开始诊断。',
+      headline: translateKey(lang, 'diagnosis.headlineEmpty'),
       detail: '',
       hedgeBonus: 0,
       concentrationPenalty: 0,
@@ -117,15 +133,19 @@ export function diagnose(selected: Asset[], weights: Record<string, number>): Di
   }
   const w = (a: Asset) => (weights[a.ticker] ?? 0) / totalAmt;
 
-  const markets = [...new Set(selected.map((a) => a.market))];
-  const sectors = [...new Set(selected.map((a) => a.gics_sector))];
+  const markets = [
+    ...new Set(selected.map((a) => getLocalizedStockField(a.ticker, 'market', a.market, lang))),
+  ];
+  const sectors = [
+    ...new Set(selected.map((a) => getLocalizedStockField(a.ticker, 'sector', a.gics_sector, lang))),
+  ];
 
-  // 按资金占比聚合阵营
   const campW = new Map<string, number>();
   const campCount = new Map<string, number>();
   for (const a of selected) {
-    campW.set(a.true_camp, (campW.get(a.true_camp) ?? 0) + w(a));
-    campCount.set(a.true_camp, (campCount.get(a.true_camp) ?? 0) + 1);
+    const campName = getLocalizedStockField(a.ticker, 'camp', a.true_camp, lang);
+    campW.set(campName, (campW.get(campName) ?? 0) + w(a));
+    campCount.set(campName, (campCount.get(campName) ?? 0) + 1);
   }
   const camps: CampStat[] = [...campW.entries()]
     .map(([name, cw]) => ({
@@ -136,7 +156,6 @@ export function diagnose(selected: Asset[], weights: Record<string, number>): Di
     .sort((x, y) => y.weightPct - x.weightPct);
   const topCamp = camps[0] ?? null;
 
-  // 资金加权集中度：同阵营两两资金乘积 / 全部两两资金乘积
   let samePairW = 0;
   let totalPairW = 0;
   for (let i = 0; i < n; i++) {
@@ -148,7 +167,6 @@ export function diagnose(selected: Asset[], weights: Record<string, number>): Di
   }
   let concentrationPenalty = totalPairW > 0 ? (samePairW / totalPairW) * 55 : 0;
 
-  // 隐形汇率暴露扣分：多数资金同押「美元走强/日元贬值」
   const fxPositiveW = selected
     .filter((a) => a.factors['usd_strength'] > 0)
     .reduce((s, a) => s + w(a), 0);
@@ -156,8 +174,7 @@ export function diagnose(selected: Asset[], weights: Record<string, number>): Di
     concentrationPenalty += 18 + fxPositiveW * 10;
   }
 
-  // 隐形宏观共振扣分（按资金乘积折算，等权时与旧口径一致）
-  const relationLines = buildRelations(selected);
+  const relationLines = buildRelations(selected, lang);
   const wOf = new Map(selected.map((a) => [a.ticker, w(a)]));
   const pairW = (t1: string, t2: string) => (wOf.get(t1) ?? 0) * (wOf.get(t2) ?? 0);
   const scale = n * n;
@@ -169,7 +186,6 @@ export function diagnose(selected: Asset[], weights: Record<string, number>): Di
     .reduce((s, r) => s + pairW(r.a, r.b), 0);
   concentrationPenalty += Math.min(20, macroW * 4 * scale + complementW * 2.5 * scale);
 
-  // 加分：天然对冲（substitute 连线，按资金乘积）+ 主要因子上一正一负
   const substituteW = relationLines
     .filter((r) => r.polarity === 'substitute')
     .reduce((s, r) => s + pairW(r.a, r.b), 0);
@@ -191,28 +207,45 @@ export function diagnose(selected: Asset[], weights: Record<string, number>): Di
 
   const grade =
     score >= 75
-      ? '真分散'
+      ? translateKey(lang, 'diagnosis.grade.trueDiv')
       : score >= 50
-        ? '部分分散'
+        ? translateKey(lang, 'diagnosis.grade.partialDiv')
         : score >= 30
-          ? '伪分散'
-          : '高度伪分散';
+          ? translateKey(lang, 'diagnosis.grade.pseudoDiv')
+          : translateKey(lang, 'diagnosis.grade.highPseudoDiv');
   const gradeColor =
     score >= 75 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-rose-400';
 
+  const campJoiner = lang === 'en' ? ' & ' : ' 和 ';
   const campText = camps
     .slice(0, 2)
-    .map((c) => `【${c.name}】`)
-    .join(' 和 ');
+    .map((c) => (lang === 'en' ? `[${c.name}]` : `【${c.name}】`))
+    .join(campJoiner);
   const concentrated = totalPairW > 0 && samePairW / totalPairW >= 0.4 && topCamp !== null;
   const headline = concentrated
-    ? `你表面分散在 ${markets.length} 个市场、${sectors.length} 个传统行业，但底层有 ${topCamp!.weightPct}% 的资金集中在 ${campText}，存在明显的伪分散风险`
-    : `你分散在 ${markets.length} 个市场、${sectors.length} 个传统行业，底层阵营也足够分散，未发现明显的伪分散集中`;
+    ? translateKey(lang, 'diagnosis.headlineConcentrated', {
+        markets: markets.length,
+        sectors: sectors.length,
+        topPct: topCamp!.weightPct,
+        camps: campText,
+      })
+    : translateKey(lang, 'diagnosis.headlineDiversified', {
+        markets: markets.length,
+        sectors: sectors.length,
+      });
 
   const detail = concentrated
-    ? `${topCamp!.weightPct}% 的资金压在${topCamp!.name}（${topCamp!.count} 只标的）。${substituteW > 0 ? `组合里存在天然对冲关系，略微缓解了集中风险。` : '组合内没有任何对冲关系，一旦该阵营逻辑逆转会整体承压。'}`
+    ? translateKey(
+        lang,
+        substituteW > 0 ? 'diagnosis.detailConcentratedHedged' : 'diagnosis.detailConcentratedUnhedged',
+        {
+          topPct: topCamp!.weightPct,
+          topName: topCamp!.name,
+          count: topCamp!.count,
+        },
+      )
     : substituteW > 0
-      ? `组合里有天然对冲关系，底层风险互相对冲，结构健康。`
+      ? translateKey(lang, 'diagnosis.detailDiversifiedHedged')
       : '';
 
   return {
@@ -235,7 +268,6 @@ export interface FxWarning {
   positivePct: number;
 }
 
-/** 隐形汇率暴露：按资金权重统计押注「美元走强/日元贬值」的比例 */
 export function checkFxExposure(selected: Asset[], weights: Record<string, number>): FxWarning {
   const totalAmt = selected.reduce((s, a) => s + (weights[a.ticker] ?? 0), 0);
   if (selected.length < 3 || totalAmt <= 0) return { triggered: false, positivePct: 0 };
@@ -249,10 +281,9 @@ export function checkFxExposure(selected: Asset[], weights: Record<string, numbe
 export interface ShockRow {
   asset: Asset;
   raw: number;
-  direction: number; // -2..2，已考虑 invert_for_shock
+  direction: number;
 }
 
-/** direction = 受损程度：正数受损（红 ↓），负数受益（绿 ↑） */
 export function applyShock(selected: Asset[], factorId: string | null): ShockRow[] {
   if (!factorId) return selected.map((asset) => ({ asset, raw: 0, direction: 0 }));
   const factor = factors.find((f) => f.id === factorId);
@@ -268,12 +299,14 @@ export interface RemedyPick {
   reason: string;
 }
 
-/** 对冲解药：从未选标的里挑 3 个，在最脆弱因子上方向相反或有 substitute 连线 */
-export function recommendRemedies(selected: Asset[], factorId: string | null): RemedyPick[] {
+export function recommendRemedies(
+  selected: Asset[],
+  factorId: string | null,
+  lang: Lang = 'zh',
+): RemedyPick[] {
   if (selected.length < 2) return [];
   const inPortfolio = new Set(selected.map((a) => a.ticker));
 
-  // 找最脆弱因子：组合内受损标的数量最多的因子
   let weakest = factorId;
   if (!weakest) {
     let bestCount = 0;
@@ -290,6 +323,7 @@ export function recommendRemedies(selected: Asset[], factorId: string | null): R
   if (!weakFactor) return [];
   const invert = weakFactor.invert_for_shock;
   const damage = (raw: number) => (invert ? raw : -raw);
+  const factorName = FACTOR_I18N[weakFactor.id]?.name[lang] ?? weakFactor.name;
 
   const picks: RemedyPick[] = [];
   for (const cand of assets) {
@@ -303,9 +337,13 @@ export function recommendRemedies(selected: Asset[], factorId: string | null): R
     );
     if (score < 0 || hasSubstitute) {
       const reasons: string[] = [];
-      if (score < 0) reasons.push(`在「${weakFactor.name}」上方向相反，天然抗跌`);
-      if (hasSubstitute) reasons.push('与现有持仓存在替代/对冲关系');
-      picks.push({ asset: cand, reason: reasons.join('；') });
+      if (score < 0) {
+        reasons.push(translateKey(lang, 'stress.remedyFactorReason', { factor: factorName }));
+      }
+      if (hasSubstitute) {
+        reasons.push(translateKey(lang, 'stress.remedySubstituteReason'));
+      }
+      picks.push({ asset: cand, reason: reasons.join(lang === 'en' ? '; ' : '；') });
     }
   }
   picks.sort(

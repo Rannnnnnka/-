@@ -10,6 +10,7 @@
 
 import rawUniverse from '@config/market_universe.json';
 import rawColdFactors from '@data/market_factors.json';
+import { pickText, type Lang, type LocalizedText } from '@/i18n';
 import {
   computeWeeklyLogReturns,
   extractBenchmarkResiduals,
@@ -23,28 +24,28 @@ import {
 export type RollingWindowWeeks = 12 | 26;
 
 export interface MarketDefinition {
-  label: string;
+  label: LocalizedText;
   suffixes: string[];
   benchmark: string;
   fallback_benchmark: string | null;
-  benchmark_name: string;
-  fallback_benchmark_name?: string;
+  benchmark_name: LocalizedText;
+  fallback_benchmark_name?: LocalizedText;
   timezone: string;
 }
 
 export interface ThemeDefinition {
   id: string;
-  name: string;
-  short_name: string;
+  name: LocalizedText;
+  short_name: LocalizedText;
   tickers: string[];
   orthogonal_benchmark: string;
   ui_labels: {
-    positive: string;
-    positive_desc: string;
-    negative: string;
-    negative_desc: string;
-    neutral: string;
-    neutral_desc: string;
+    positive: LocalizedText;
+    positive_desc: LocalizedText;
+    negative: LocalizedText;
+    negative_desc: LocalizedText;
+    neutral: LocalizedText;
+    neutral_desc: LocalizedText;
   };
 }
 
@@ -52,7 +53,11 @@ export interface MarketUniverseConfig {
   version: string;
   alignment: {
     frequency: 'W-FRI';
-    windows: Array<{ weeks: RollingWindowWeeks; label: string; period_phrase: string }>;
+    windows: Array<{
+      weeks: RollingWindowWeeks;
+      label: LocalizedText;
+      period_phrase: LocalizedText;
+    }>;
   };
   thresholds: {
     min_valid_weeks: number;
@@ -63,27 +68,27 @@ export interface MarketUniverseConfig {
   markets: Record<string, MarketDefinition>;
   themes: ThemeDefinition[];
   ui_copy: {
-    hidden_cluster_tag: string;
-    hidden_cluster_template: string;
-    insufficient_data_message: string;
+    hidden_cluster_tag: LocalizedText;
+    hidden_cluster_template: LocalizedText;
+    insufficient_data_message: LocalizedText;
     heatmap_legend: {
-      strong_positive: string;
-      neutral: string;
-      negative: string;
+      strong_positive: LocalizedText;
+      neutral: LocalizedText;
+      negative: LocalizedText;
     };
     radar_direction: {
-      positive: string;
-      negative: string;
-      neutral: string;
+      positive: LocalizedText;
+      negative: LocalizedText;
+      neutral: LocalizedText;
     };
   };
   reference_stocks: Record<
     string,
     {
-      name: string;
-      market: string;
-      sector: string;
-      camp: string;
+      name: LocalizedText;
+      market: LocalizedText;
+      sector: LocalizedText;
+      camp: LocalizedText;
       ipo_date: string | null;
     }
   >;
@@ -168,6 +173,30 @@ export function resolveMarketConfig(ticker: string): {
 function toYahooSymbol(ticker: string): string {
   const upper = ticker.trim().toUpperCase();
   return upper.endsWith('.SH') ? `${upper.slice(0, -3)}.SS` : upper;
+}
+
+/** 从双语配置池读取股票名称/行业/市场/阵营，缺失时回退原始值 */
+export function getLocalizedStockField(
+  ticker: string,
+  field: 'name' | 'market' | 'sector' | 'camp',
+  fallback: string,
+  lang: Lang,
+): string {
+  const entry = MARKET_UNIVERSE.reference_stocks[ticker];
+  if (!entry) return fallback;
+  return pickText(entry[field], lang) || fallback;
+}
+
+/** 根据市场分组 key（美股/A股/日股/港股/全球对冲）返回本地化标签 */
+export function getLocalizedMarketGroup(groupKey: string, lang: Lang): string {
+  const map: Record<string, { zh: string; en: string }> = {
+    美股: { zh: '美股', en: 'US' },
+    A股: { zh: 'A股', en: 'China A' },
+    日股: { zh: '日股', en: 'Japan' },
+    港股: { zh: '港股', en: 'Hong Kong' },
+    全球对冲: { zh: '全球对冲', en: 'Global Hedge' },
+  };
+  return map[groupKey]?.[lang] ?? groupKey;
 }
 
 /** 判断某代码是否已在离线冷数据预计算池中 */

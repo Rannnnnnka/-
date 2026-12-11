@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import type { Asset } from '@/data/portfolioData';
+import { useI18n } from '@/i18n';
 import type { RelationLine } from '@/lib/analysis';
-import { marketBadgeColor } from '@/lib/analysis';
+import { getLocalizedStockField } from '@/services/data_loader';
 
 interface Props {
   assets: Asset[];
   lines: RelationLine[];
-  shockStates: Record<string, number>; // ticker -> direction
+  shockStates: Record<string, number>;
   shockActive: boolean;
   selectedTicker: string | null;
   onSelect: (ticker: string) => void;
@@ -14,14 +15,8 @@ interface Props {
 
 const W = 720;
 const H = 460;
-const NODE_W = 118;
+const NODE_W = 128;
 const NODE_H = 44;
-
-const POLARITY_STYLE: Record<string, { stroke: string; dash?: string; label: string }> = {
-  complement: { stroke: '#EF4444', label: '强绑定' },
-  substitute: { stroke: '#22C55E', dash: '6 4', label: '替代对冲' },
-  mixed: { stroke: '#F59E0B', label: '竞合关系' },
-};
 
 export default function RelationGraph({
   assets,
@@ -31,11 +26,34 @@ export default function RelationGraph({
   selectedTicker,
   onSelect,
 }: Props) {
+  const { lang, t, palette } = useI18n();
+
+  const polarityStyle: Record<
+    string,
+    { stroke: string; dash?: string; label: string; badge: string }
+  > = {
+    complement: {
+      stroke: palette.complementStroke,
+      label: t('graph.legendComplement'),
+      badge: t('graph.nodeBadgeComplement'),
+    },
+    substitute: {
+      stroke: palette.substituteStroke,
+      dash: '6 4',
+      label: t('graph.legendSubstitute'),
+      badge: t('graph.nodeBadgeSubstitute'),
+    },
+    mixed: {
+      stroke: palette.mixedStroke,
+      label: t('graph.legendMixed'),
+      badge: t('graph.nodeBadgeMixed'),
+    },
+  };
+
   const positions = useMemo(() => {
     const pos = new Map<string, { x: number; y: number }>();
     const n = assets.length;
     if (n === 0) return pos;
-    // 双环布局：多标的时外环+内环，避免连线穿过节点
     if (n <= 7) {
       const cx = W / 2;
       const cy = H / 2;
@@ -63,10 +81,10 @@ export default function RelationGraph({
   const glow = (ticker: string): { filter: string; opacity: number } => {
     if (!shockActive) return { filter: 'none', opacity: 1 };
     const d = shockStates[ticker] ?? 0;
-    if (d >= 2) return { filter: 'drop-shadow(0 0 10px rgba(239,68,68,0.95))', opacity: 1 };
-    if (d === 1) return { filter: 'drop-shadow(0 0 6px rgba(239,68,68,0.55))', opacity: 1 };
-    if (d <= -2) return { filter: 'drop-shadow(0 0 10px rgba(34,197,94,0.95))', opacity: 1 };
-    if (d === -1) return { filter: 'drop-shadow(0 0 6px rgba(34,197,94,0.55))', opacity: 1 };
+    if (d >= 2) return { filter: palette.hurtGlowStrong, opacity: 1 };
+    if (d === 1) return { filter: palette.hurtGlowMild, opacity: 1 };
+    if (d <= -2) return { filter: palette.gainGlowStrong, opacity: 1 };
+    if (d === -1) return { filter: palette.gainGlowMild, opacity: 1 };
     return { filter: 'none', opacity: 0.35 };
   };
 
@@ -82,8 +100,8 @@ export default function RelationGraph({
 
   const shockColor = (ticker: string): string => {
     const d = shockStates[ticker] ?? 0;
-    if (d > 0) return '#F87171';
-    if (d < 0) return '#4ADE80';
+    if (d > 0) return palette.hurtTextHex;
+    if (d < 0) return palette.gainTextHex;
     return '#94A3B8';
   };
 
@@ -91,14 +109,7 @@ export default function RelationGraph({
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[560px]" style={{ height: 'auto' }}>
         <defs>
-          <marker
-            id="arrow-none"
-            markerWidth="8"
-            markerHeight="8"
-            refX="7"
-            refY="4"
-            orient="auto"
-          />
+          <marker id="arrow-none" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" />
         </defs>
 
         {lines.map((line) => {
@@ -107,8 +118,13 @@ export default function RelationGraph({
           if (!p1 || !p2) return null;
           const style =
             line.kind === 'edge' && line.polarity
-              ? POLARITY_STYLE[line.polarity]
-              : { stroke: '#FCA5A5', dash: '2 5', label: '隐形宏观共振' };
+              ? polarityStyle[line.polarity]
+              : {
+                  stroke: palette.macroStroke,
+                  dash: '2 5',
+                  label: t('graph.legendMacro'),
+                  badge: t('graph.nodeBadgeMacro'),
+                };
           const mx = (p1.x + p2.x) / 2;
           const my = (p1.y + p2.y) / 2;
           return (
@@ -123,7 +139,7 @@ export default function RelationGraph({
                 strokeDasharray={style.dash}
                 opacity={0.8}
               />
-              <circle cx={mx} cy={my} r={13} fill="#0B0F19" opacity={0.9} />
+              <circle cx={mx} cy={my} r={14} fill="#0B0F19" opacity={0.9} />
               <text
                 x={mx}
                 y={my + 3.5}
@@ -132,7 +148,7 @@ export default function RelationGraph({
                 fill={style.stroke}
                 fontWeight={600}
               >
-                {line.kind === 'macro' ? '共振' : line.polarity === 'complement' ? '绑定' : line.polarity === 'substitute' ? '对冲' : '竞合'}
+                {style.badge}
               </text>
               <line
                 x1={p1.x}
@@ -143,7 +159,7 @@ export default function RelationGraph({
                 strokeWidth={16}
                 style={{ cursor: 'help' }}
               >
-                <title>{`${line.relationType}：${line.explanation}`}</title>
+                <title>{`${line.relationType}: ${line.explanation}`}</title>
               </line>
             </g>
           );
@@ -156,6 +172,11 @@ export default function RelationGraph({
           const isSel = selectedTicker === a.ticker;
           const mark = shockMark(a.ticker);
           const markColor = shockColor(a.ticker);
+          const stockName = getLocalizedStockField(a.ticker, 'name', a.name, lang);
+          const stockMarket = getLocalizedStockField(a.ticker, 'market', a.market, lang);
+          const maxChars = lang === 'en' ? 11 : 6;
+          const displayName =
+            stockName.length > maxChars ? `${stockName.slice(0, maxChars)}…` : stockName;
           return (
             <g
               key={a.ticker}
@@ -173,11 +194,11 @@ export default function RelationGraph({
                 filter={g.filter}
                 opacity={g.opacity}
               />
-              <text x={10} y={18} fontSize={13} fill="#F1F5F9" fontWeight={600}>
-                {a.name.length > 6 ? `${a.name.slice(0, 6)}…` : a.name}
+              <text x={10} y={18} fontSize={12.5} fill="#F1F5F9" fontWeight={600}>
+                {displayName}
               </text>
               <text x={10} y={34} fontSize={10} fill="#64748B">
-                {a.ticker} · {a.market}
+                {a.ticker} · {stockMarket}
               </text>
               {mark && (
                 <text x={NODE_W - 10} y={22} textAnchor="end" fontSize={14} fontWeight={700} fill={markColor}>
@@ -190,7 +211,7 @@ export default function RelationGraph({
       </svg>
 
       <div className="flex flex-wrap gap-3 px-4 pb-3 text-xs text-slate-400">
-        {Object.entries(POLARITY_STYLE).map(([k, v]) => (
+        {Object.entries(polarityStyle).map(([k, v]) => (
           <span key={k} className="inline-flex items-center gap-1.5">
             <svg width="26" height="8">
               <line x1="0" y1="4" x2="26" y2="4" stroke={v.stroke} strokeWidth="2" strokeDasharray={v.dash} />
@@ -200,16 +221,12 @@ export default function RelationGraph({
         ))}
         <span className="inline-flex items-center gap-1.5">
           <svg width="26" height="8">
-            <line x1="0" y1="4" x2="26" y2="4" stroke="#FCA5A5" strokeWidth="1.5" strokeDasharray="2 5" />
+            <line x1="0" y1="4" x2="26" y2="4" stroke={palette.macroStroke} strokeWidth="1.5" strokeDasharray="2 5" />
           </svg>
-          隐形宏观共振
+          {t('graph.legendMacro')}
         </span>
       </div>
-      {shockActive && (
-        <div className="px-4 pb-4 text-xs text-slate-500">
-          情景已激活：红色光圈 + ↓ = 受损，绿色光圈 + ↑ = 受益对冲，暗淡 = 中性。悬停连线可查看大白话解释，点击节点查看营收拆分。
-        </div>
-      )}
+      {shockActive && <div className="px-4 pb-4 text-xs text-slate-500">{t('graph.shockHint')}</div>}
     </div>
   );
 }

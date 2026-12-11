@@ -25,29 +25,31 @@ import {
   type ReturnSeriesMap,
 } from '../src/core/quant_math.ts';
 
+type LocalizedText = string | { zh: string; en: string };
+
 interface MarketConfig {
-  label: string;
+  label: LocalizedText;
   suffixes: string[];
   benchmark: string;
   fallback_benchmark: string | null;
-  benchmark_name: string;
-  fallback_benchmark_name?: string;
+  benchmark_name: LocalizedText;
+  fallback_benchmark_name?: LocalizedText;
   timezone: string;
 }
 
 interface ThemeConfig {
   id: string;
-  name: string;
-  short_name: string;
+  name: LocalizedText;
+  short_name: LocalizedText;
   tickers: string[];
   orthogonal_benchmark: string;
 }
 
 interface ReferenceStockConfig {
-  name: string;
-  market: string;
-  sector: string;
-  camp: string;
+  name: LocalizedText;
+  market: LocalizedText;
+  sector: LocalizedText;
+  camp: LocalizedText;
   ipo_date: string | null;
   factor_hints: Record<string, number>;
 }
@@ -304,28 +306,29 @@ function generateCalibratedDailyPrices(
     const region = resolveRegionFromConfig(ticker, universe.markets);
     const stockRng = createRng(hashString(ticker) ^ 0x9e3779b9);
     const f = stock.factor_hints ?? {};
+    const campStr = typeof stock.camp === 'string' ? stock.camp : stock.camp.zh;
 
     const mktBeta =
-      stock.camp === '对冲资产'
+      campStr === '对冲资产'
         ? ticker === 'TLT'
           ? -0.15
           : ticker === 'GLD'
             ? 0.08
             : 0.02
-        : stock.camp.includes('防御') || stock.camp.includes('红利')
+        : campStr.includes('防御') || campStr.includes('红利')
           ? 0.58
           : 1.05 + (stockRng() - 0.5) * 0.22;
 
     const wAi = (f.ai_capex ?? 0) * 0.52;
     const wDef =
       (f.recession ?? 0) * 0.52 +
-      (stock.camp.includes('防御') || stock.camp.includes('红利') ? 0.38 : 0);
+      (campStr.includes('防御') || campStr.includes('红利') ? 0.38 : 0);
     const wRatesDown = -(f.us_rates ?? 0) * 0.55;
     const wChina = (f.cn_demand ?? 0) * 0.52;
     const wOil = (f.oil_price ?? 0) * 0.45;
     const wFx = (f.usd_strength ?? 0) * 0.35;
     const wGeo = (f.geopolitics ?? 0) * 0.35;
-    const idioVol = stock.camp === '对冲资产' ? 0.0042 : 0.0072 + stockRng() * 0.003;
+    const idioVol = campStr === '对冲资产' ? 0.0042 : 0.0072 + stockRng() * 0.003;
 
     let price = 40 + (hashString(ticker) % 240);
     const pts: DailyPricePoint[] = [];
