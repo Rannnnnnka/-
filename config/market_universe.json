@@ -1,0 +1,1102 @@
+{
+  "version": "2.0",
+  "alignment": {
+    "frequency": "W-FRI",
+    "windows": [
+      {
+        "weeks": 12,
+        "label": "近 1 季度",
+        "period_phrase": "过去一个季度"
+      },
+      {
+        "weeks": 26,
+        "label": "近半年",
+        "period_phrase": "过去半年"
+      }
+    ]
+  },
+  "thresholds": {
+    "min_valid_weeks": 8,
+    "hidden_cluster_corr": 0.5,
+    "theme_min_abs_beta": 0.3,
+    "theme_max_p_value": 0.1
+  },
+  "markets": {
+    "US": {
+      "label": "美股",
+      "suffixes": [
+        ""
+      ],
+      "benchmark": "^GSPC",
+      "fallback_benchmark": null,
+      "benchmark_name": "美股大盘（标普500）",
+      "timezone": "America/New_York"
+    },
+    "JP": {
+      "label": "日股",
+      "suffixes": [
+        ".T"
+      ],
+      "benchmark": "^N225",
+      "fallback_benchmark": "1306.T",
+      "benchmark_name": "日股大盘（日经225）",
+      "fallback_benchmark_name": "日股大盘（东证ETF 1306.T）",
+      "timezone": "Asia/Tokyo"
+    },
+    "HK": {
+      "label": "港股",
+      "suffixes": [
+        ".HK"
+      ],
+      "benchmark": "^HSI",
+      "fallback_benchmark": null,
+      "benchmark_name": "港股大盘（恒生指数）",
+      "timezone": "Asia/Hong_Kong"
+    },
+    "CN": {
+      "label": "A股",
+      "suffixes": [
+        ".SS",
+        ".SH",
+        ".SZ"
+      ],
+      "benchmark": "000300.SS",
+      "fallback_benchmark": null,
+      "benchmark_name": "A股大盘（沪深300）",
+      "timezone": "Asia/Shanghai"
+    }
+  },
+  "themes": [
+    {
+      "id": "ai_compute",
+      "name": "AI 算力主线",
+      "short_name": "AI 算力",
+      "tickers": [
+        "NVDA",
+        "TSM",
+        "8035.T",
+        "6857.T"
+      ],
+      "orthogonal_benchmark": "^GSPC",
+      "ui_labels": {
+        "positive": "搭上 AI 顺风车",
+        "positive_desc": "走势与全球 AI 算力核心供应链高度同频。AI 行业景气度上行时受益明显，但一旦算力主线回调，也容易同步承压。",
+        "negative": "AI 资金跷跷板",
+        "negative_desc": "走势与 AI 算力热门主线往往呈反向资金轮动关系，当 AI 板块回撤时，能为组合提供一定的逆向缓冲。",
+        "neutral": "独立行情，与 AI 算力主题基本无关",
+        "neutral_desc": "涨跌主要由自身基本面或其他逻辑驱动，受 AI 算力主线起落的影响很小。"
+      }
+    },
+    {
+      "id": "high_dividend",
+      "name": "高股息防御主线",
+      "short_name": "高股息防御",
+      "tickers": [
+        "KO",
+        "WMT",
+        "600900.SH",
+        "0941.HK",
+        "UNH"
+      ],
+      "orthogonal_benchmark": "^GSPC",
+      "ui_labels": {
+        "positive": "偏重高股息防守阵营",
+        "positive_desc": "具备较强的红利与避险防守特征，市场趋于谨慎或偏好稳定现金流时，整体表现相对抗跌。",
+        "negative": "高弹性进攻风格",
+        "negative_desc": "与传统高股息防御板块常常呈现资金跷跷板效应，市场偏好进攻时弹性更大，但防守缓冲较弱。",
+        "neutral": "独立行情，与高股息防御主题基本无关",
+        "neutral_desc": "既不是典型的高股息防守风格，也未与防御型资金形成明显的反向轮动。"
+      }
+    },
+    {
+      "id": "rate_sensitive",
+      "name": "利率敏感主线",
+      "short_name": "利率敏感",
+      "tickers": [
+        "TLT",
+        "XBI"
+      ],
+      "orthogonal_benchmark": "^GSPC",
+      "ui_labels": {
+        "positive": "顺应降息预期（利率敏感）",
+        "positive_desc": "走势对利率预期变化高度敏感：降息预期升温或利率回落时容易走强，若利率飙升则会明显承压。",
+        "negative": "抗加息缓冲风格",
+        "negative_desc": "与利率敏感型资产呈资金跷跷板关系，在高利率环境下反而更有韧性，可对冲利率上行风险。",
+        "neutral": "独立行情，与利率敏感主题基本无关",
+        "neutral_desc": "受利率预期波动的直接牵引较弱，主要按自身行业周期与盈利节奏运行。"
+      }
+    },
+    {
+      "id": "domestic_consumption",
+      "name": "消费内需主线",
+      "short_name": "消费内需",
+      "tickers": [
+        "0700.HK",
+        "9988.HK",
+        "600519.SH",
+        "9983.T"
+      ],
+      "orthogonal_benchmark": "000300.SS",
+      "ui_labels": {
+        "positive": "绑定消费内需主线",
+        "positive_desc": "与大中华区消费复苏及稳内需预期深度同频，内需回暖时容易同步走强，偏弱时也会同步承压。",
+        "negative": "消费内需跷跷板",
+        "negative_desc": "与消费内需板块呈反向轮动特征，在内需景气度偏弱的阶段具备一定的分散对冲效果。",
+        "neutral": "独立行情，与消费内需主题基本无关",
+        "neutral_desc": "核心驱动力与国内消费内需主线关联度较低，走势相对独立。"
+      }
+    }
+  ],
+  "ui_copy": {
+    "hidden_cluster_tag": "隐性抱团",
+    "hidden_cluster_template": "你持有的 {stockA} 与 {stockB} 虽然属于不同行业，但剔除大盘涨跌后，{period}的联动度高达 {pct}%，实际上在同涨同跌，分散风险的效果有限。",
+    "insufficient_data_message": "该标的上市时间较短或暂无数据，暂不参与联动评估",
+    "heatmap_legend": {
+      "strong_positive": "强同向联动",
+      "neutral": "独立波动",
+      "negative": "反向对冲"
+    },
+    "radar_direction": {
+      "positive": "顺风车效应（正向联动）",
+      "negative": "资金跷跷板（反向对冲）",
+      "neutral": "关联不显著（独立波动）"
+    }
+  },
+  "reference_stocks": {
+    "NVDA": {
+      "name": "英伟达",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "TSM": {
+      "name": "台积电",
+      "market": "美股(ADR)",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -2
+      }
+    },
+    "AVGO": {
+      "name": "博通",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "AMD": {
+      "name": "AMD",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "ANT": {
+      "name": "Anthropic",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "AI 模型与算力链",
+      "ipo_date": "2026-11-19",
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -2,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "MSFT": {
+      "name": "微软",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "GOOGL": {
+      "name": "谷歌",
+      "market": "美股",
+      "sector": "通信服务",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "AMZN": {
+      "name": "亚马逊",
+      "market": "美股",
+      "sector": "可选消费",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 2,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": -1,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "META": {
+      "name": "Meta",
+      "market": "美股",
+      "sector": "通信服务",
+      "camp": "消费/广告平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "AAPL": {
+      "name": "苹果",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 2,
+        "cn_demand": 1,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "ORCL": {
+      "name": "甲骨文",
+      "market": "美股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "TSLA": {
+      "name": "特斯拉",
+      "market": "美股",
+      "sector": "可选消费",
+      "camp": "AI与智能出行",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 1,
+        "cn_demand": 1,
+        "us_rates": -2,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -2,
+        "geopolitics": -1
+      }
+    },
+    "SPCX": {
+      "name": "SpaceX",
+      "market": "美股",
+      "sector": "工业/航天与AI",
+      "camp": "AI与航天基建",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    "VST": {
+      "name": "Vistra",
+      "market": "美股",
+      "sector": "公用事业",
+      "camp": "电力/基建外溢",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "CEG": {
+      "name": "Constellation",
+      "market": "美股",
+      "sector": "公用事业",
+      "camp": "电力/基建外溢",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    "VRT": {
+      "name": "Vertiv",
+      "market": "美股",
+      "sector": "工业",
+      "camp": "电力/基建外溢",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "ETN": {
+      "name": "伊顿",
+      "market": "美股",
+      "sector": "工业",
+      "camp": "电力/基建外溢",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "FCX": {
+      "name": "自由港",
+      "market": "美股",
+      "sector": "原材料",
+      "camp": "电力/基建外溢",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -2,
+        "geopolitics": 0
+      }
+    },
+    "WMT": {
+      "name": "沃尔玛",
+      "market": "美股",
+      "sector": "必选消费",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": -1,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    "COST": {
+      "name": "好市多",
+      "market": "美股",
+      "sector": "必选消费",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": -1,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    "KO": {
+      "name": "可口可乐",
+      "market": "美股",
+      "sector": "必选消费",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    "MCD": {
+      "name": "麦当劳",
+      "market": "美股",
+      "sector": "可选消费",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": -1,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    "V": {
+      "name": "Visa",
+      "market": "美股",
+      "sector": "金融",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 2,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "JPM": {
+      "name": "摩根大通",
+      "market": "美股",
+      "sector": "金融",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -2,
+        "geopolitics": 0
+      }
+    },
+    "XOM": {
+      "name": "埃克森美孚",
+      "market": "美股",
+      "sector": "能源",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 0,
+        "oil_price": 2,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    "CAT": {
+      "name": "卡特彼勒",
+      "market": "美股",
+      "sector": "工业",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -2,
+        "geopolitics": 0
+      }
+    },
+    "LLY": {
+      "name": "礼来",
+      "market": "美股",
+      "sector": "医疗保健",
+      "camp": "防御/医疗",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    "UNH": {
+      "name": "联合健康",
+      "market": "美股",
+      "sector": "医疗保健",
+      "camp": "防御/医疗",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    "LMT": {
+      "name": "洛克希德马丁",
+      "market": "美股",
+      "sector": "工业",
+      "camp": "防御/军工",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 1,
+        "recession": 1,
+        "geopolitics": 2
+      }
+    },
+    "300308.SZ": {
+      "name": "中际旭创",
+      "market": "A股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "300750.SZ": {
+      "name": "宁德时代",
+      "market": "A股",
+      "sector": "工业",
+      "camp": "新能源与高端制造",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "002594.SZ": {
+      "name": "比亚迪",
+      "market": "A股",
+      "sector": "可选消费",
+      "camp": "新能源与高端制造",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "600519.SH": {
+      "name": "贵州茅台",
+      "market": "A股",
+      "sector": "必选消费",
+      "camp": "中国内需与红利",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "600900.SH": {
+      "name": "长江电力",
+      "market": "A股",
+      "sector": "公用事业",
+      "camp": "中国内需与红利",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    "601398.SH": {
+      "name": "工商银行",
+      "market": "A股",
+      "sector": "金融",
+      "camp": "中国内需与红利",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    "601899.SH": {
+      "name": "紫金矿业",
+      "market": "A股",
+      "sector": "原材料",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    "688981.SH": {
+      "name": "中芯国际",
+      "market": "A股",
+      "sector": "信息技术",
+      "camp": "国产替代/自主可控",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    "8035.T": {
+      "name": "东京电子",
+      "market": "日股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "6857.T": {
+      "name": "爱德万测试",
+      "market": "日股",
+      "sector": "信息技术",
+      "camp": "AI 算力链",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "7203.T": {
+      "name": "丰田汽车",
+      "market": "日股",
+      "sector": "可选消费",
+      "camp": "日股出口制造",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 2,
+        "oil_price": -1,
+        "recession": -2,
+        "geopolitics": -1
+      }
+    },
+    "8058.T": {
+      "name": "三菱商事",
+      "market": "日股",
+      "sector": "工业",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 2,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    "8306.T": {
+      "name": "三菱UFJ金融",
+      "market": "日股",
+      "sector": "金融",
+      "camp": "日本加息/再通胀",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 2,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "6758.T": {
+      "name": "索尼集团",
+      "market": "日股",
+      "sector": "可选消费",
+      "camp": "消费/文娱IP",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "7974.T": {
+      "name": "任天堂",
+      "market": "日股",
+      "sector": "通信服务",
+      "camp": "消费/文娱IP",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    "9983.T": {
+      "name": "迅销(优衣库)",
+      "market": "日股",
+      "sector": "可选消费",
+      "camp": "消费/平台",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    "0700.HK": {
+      "name": "腾讯控股",
+      "market": "港股",
+      "sector": "通信服务",
+      "camp": "中国互联网与科技",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "9988.HK": {
+      "name": "阿里巴巴",
+      "market": "港股",
+      "sector": "可选消费",
+      "camp": "中国互联网与科技",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "1810.HK": {
+      "name": "小米集团",
+      "market": "港股",
+      "sector": "信息技术",
+      "camp": "消费与智能出行",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "0941.HK": {
+      "name": "中国移动",
+      "market": "港股",
+      "sector": "通信服务",
+      "camp": "中国内需与红利",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    "0883.HK": {
+      "name": "中国海洋石油",
+      "market": "港股",
+      "sector": "能源",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": 0,
+        "oil_price": 2,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    "0005.HK": {
+      "name": "汇丰控股",
+      "market": "港股",
+      "sector": "金融",
+      "camp": "周期/金融/能源",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    "TLT": {
+      "name": "长期美债ETF",
+      "market": "全球对冲",
+      "sector": "债券",
+      "camp": "对冲资产",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": -1,
+        "us_consumption": -1,
+        "cn_demand": 0,
+        "us_rates": -2,
+        "usd_strength": 0,
+        "oil_price": -1,
+        "recession": 2,
+        "geopolitics": 1
+      }
+    },
+    "GLD": {
+      "name": "黄金ETF",
+      "market": "全球对冲",
+      "sector": "大宗商品",
+      "camp": "对冲资产",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 1,
+        "recession": 1,
+        "geopolitics": 2
+      }
+    },
+    "SHV": {
+      "name": "短期美债ETF",
+      "market": "全球对冲",
+      "sector": "现金等价物",
+      "camp": "对冲资产",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    "XBI": {
+      "name": "标普生物科技ETF",
+      "market": "美股",
+      "sector": "医疗保健",
+      "camp": "长久期主题参照",
+      "ipo_date": null,
+      "factor_hints": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -2,
+        "usd_strength": 0,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    }
+  }
+}

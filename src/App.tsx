@@ -17,6 +17,8 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import RelationGraph from '@/components/RelationGraph';
 import AssetDrawer from '@/components/AssetDrawer';
+import HiddenCorrelationXRay from '@/components/HiddenCorrelationXRay';
+import ThemeExposureRadar from '@/components/ThemeExposureRadar';
 import {
   assets,
   factors,
@@ -32,6 +34,11 @@ import {
   recommendRemedies,
   marketBadgeColor,
 } from '@/lib/analysis';
+import {
+  ensureHotStocksLoaded,
+  type RollingWindowWeeks,
+} from '@/services/data_loader';
+import { buildTranslatedPortfolioAnalysis } from '@/presenters/text_translator';
 
 const PIE_COLORS = ['#38BDF8', '#34D399', '#F59E0B', '#F472B6', '#A78BFA', '#F87171', '#64748B', '#E879F9', '#4ADE80', '#FB923C'];
 
@@ -66,6 +73,8 @@ export default function App() {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
   const [summaryCopied, setSummaryCopied] = useState(false);
+  const [windowWeeks, setWindowWeeks] = useState<RollingWindowWeeks>(12);
+  const [hotDataTick, setHotDataTick] = useState(0);
 
   const byTicker = useMemo(() => new Map(assets.map((a) => [a.ticker, a])), []);
 
@@ -151,6 +160,27 @@ export default function App() {
   );
   const remedies = useMemo(() => recommendRemedies(selected, shockId), [selected, shockId]);
 
+  // 热数据按需加载：若持仓包含未在离线冷数据池中的标的，仅拉取该单只标的行情
+  useEffect(() => {
+    let cancelled = false;
+    const tickers = selected.map((a) => a.ticker);
+    ensureHotStocksLoaded(tickers).then((updated) => {
+      if (!cancelled && updated) {
+        setHotDataTick((v) => v + 1);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected]);
+
+  // 调用翻译层输出完全“去统计学化”的前端分析视图模型
+  const translatedAnalysis = useMemo(
+    () => buildTranslatedPortfolioAnalysis(selected, amounts, windowWeeks),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selected, amounts, windowWeeks, hotDataTick],
+  );
+
   const activeShock = factors.find((f) => f.id === shockId) ?? null;
 
   const sectorData = useMemo(() => {
@@ -178,6 +208,12 @@ export default function App() {
       `持仓：${names || '（空）'}`,
       `真实分散度得分：${diagnosis.score}/100（${diagnosis.grade}）`,
       diagnosis.topCamp ? `核心集中：${diagnosis.topCamp.weightPct}% 的资金压在「${diagnosis.topCamp.name}」` : '',
+      translatedAnalysis.hiddenClusterAlerts.length > 0
+        ? `跨行业隐性抱团（${translatedAnalysis.windowLabel}）：${translatedAnalysis.hiddenClusterAlerts
+            .slice(0, 2)
+            .map((a) => `${a.assetA.name}×${a.assetB.name}(联动度 ${a.linkagePct}%)`)
+            .join('、')}`
+        : '',
       fxWarning.triggered ? `⚠ ${fxWarning.positivePct}% 的资金隐含强美元/弱日元共振风险` : '',
       activeShock ? `情景测试「${activeShock.shock_label}」：受损 ${shockRows.filter((r) => r.direction > 0).length} 只，受益 ${shockRows.filter((r) => r.direction < 0).length} 只` : '',
       `表面市场数：${diagnosis.markets.length}｜表面行业数：${diagnosis.sectors.length}｜总投入：${totalAmount.toLocaleString()}`,
@@ -185,7 +221,7 @@ export default function App() {
     ]
       .filter(Boolean)
       .join('\n');
-  }, [selected, diagnosis, fxWarning, activeShock, shockRows, meta.disclaimer]);
+  }, [selected, diagnosis, fxWarning, activeShock, shockRows, meta.disclaimer, translatedAnalysis, totalAmount]);
 
   const copySummary = async () => {
     try {
@@ -695,6 +731,22 @@ export default function App() {
             )}
           </div>
         </section>
+
+        {/* 3.5 板块一：隐藏关联透视镜（防伪分散风险） */}
+        <HiddenCorrelationXRay
+          assets={selected}
+          analysis={translatedAnalysis}
+          windowWeeks={windowWeeks}
+          onChangeWindow={setWindowWeeks}
+          onSelectAsset={(t) => setSelectedNode(t)}
+        />
+
+        {/* 3.6 板块二：组合隐形风格雷达（看清谁在驱动涨跌） */}
+        <ThemeExposureRadar
+          assets={selected}
+          amounts={amounts}
+          analysis={translatedAnalysis}
+        />
 
         {/* 4. What-If 沙盘 */}
         <section className="mb-6 rounded-xl border border-line bg-card p-5">
