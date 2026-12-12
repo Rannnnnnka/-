@@ -1,0 +1,2275 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-12",
+  "total_securities": 54,
+  "securities": [
+    {
+      "internal_id": "NASDAQ:NVDA",
+      "ticker": "NVDA",
+      "code": "NVDA",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "NVDA"
+      },
+      "name": {
+        "zh": "英伟达",
+        "en": "NVIDIA"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NYSE:TSM",
+      "ticker": "TSM",
+      "code": "TSM",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "TSM"
+      },
+      "name": {
+        "zh": "台积电",
+        "en": "TSMC (ADR)"
+      },
+      "market": {
+        "zh": "美股(ADR)",
+        "en": "US (ADR)"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "adr",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -2
+      }
+    },
+    {
+      "internal_id": "NASDAQ:AVGO",
+      "ticker": "AVGO",
+      "code": "AVGO",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "AVGO"
+      },
+      "name": {
+        "zh": "博通",
+        "en": "Broadcom"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NASDAQ:AMD",
+      "ticker": "AMD",
+      "code": "AMD",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "AMD"
+      },
+      "name": {
+        "zh": "AMD",
+        "en": "AMD"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NASDAQ:ANT",
+      "ticker": "ANT",
+      "code": "ANT",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "ANT"
+      },
+      "name": {
+        "zh": "Anthropic",
+        "en": "Anthropic"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 模型与算力链",
+        "en": "AI Models & Compute"
+      },
+      "asset_type": "equity",
+      "ipo_date": "2026-11-19",
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -2,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:MSFT",
+      "ticker": "MSFT",
+      "code": "MSFT",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "MSFT"
+      },
+      "name": {
+        "zh": "微软",
+        "en": "Microsoft"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:GOOGL",
+      "ticker": "GOOGL",
+      "code": "GOOGL",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "GOOGL"
+      },
+      "name": {
+        "zh": "谷歌",
+        "en": "Alphabet (Google)"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:AMZN",
+      "ticker": "AMZN",
+      "code": "AMZN",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "AMZN"
+      },
+      "name": {
+        "zh": "亚马逊",
+        "en": "Amazon"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 2,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": -1,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:META",
+      "ticker": "META",
+      "code": "META",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "META"
+      },
+      "name": {
+        "zh": "Meta",
+        "en": "Meta Platforms"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "消费/广告平台",
+        "en": "Consumer & Ad Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:AAPL",
+      "ticker": "AAPL",
+      "code": "AAPL",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "AAPL"
+      },
+      "name": {
+        "zh": "苹果",
+        "en": "Apple"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 2,
+        "cn_demand": 1,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NYSE:ORCL",
+      "ticker": "ORCL",
+      "code": "ORCL",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "ORCL"
+      },
+      "name": {
+        "zh": "甲骨文",
+        "en": "Oracle"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:TSLA",
+      "ticker": "TSLA",
+      "code": "TSLA",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "TSLA"
+      },
+      "name": {
+        "zh": "特斯拉",
+        "en": "Tesla"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "AI与智能出行",
+        "en": "AI & Smart Mobility"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 1,
+        "cn_demand": 1,
+        "us_rates": -2,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -2,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NASDAQ:SPCX",
+      "ticker": "SPCX",
+      "code": "SPCX",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "SPCX"
+      },
+      "name": {
+        "zh": "SpaceX",
+        "en": "SpaceX"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "工业/航天与AI",
+        "en": "Industrials / Space & AI"
+      },
+      "camp": {
+        "zh": "AI与航天基建",
+        "en": "AI & Space Infrastructure"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "NYSE:VST",
+      "ticker": "VST",
+      "code": "VST",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "VST"
+      },
+      "name": {
+        "zh": "Vistra",
+        "en": "Vistra"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "公用事业",
+        "en": "Utilities"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:CEG",
+      "ticker": "CEG",
+      "code": "CEG",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "CEG"
+      },
+      "name": {
+        "zh": "Constellation",
+        "en": "Constellation Energy"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "公用事业",
+        "en": "Utilities"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:VRT",
+      "ticker": "VRT",
+      "code": "VRT",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "VRT"
+      },
+      "name": {
+        "zh": "Vertiv",
+        "en": "Vertiv"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:ETN",
+      "ticker": "ETN",
+      "code": "ETN",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "ETN"
+      },
+      "name": {
+        "zh": "伊顿",
+        "en": "Eaton"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:FCX",
+      "ticker": "FCX",
+      "code": "FCX",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "FCX"
+      },
+      "name": {
+        "zh": "自由港",
+        "en": "Freeport-McMoRan"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "原材料",
+        "en": "Materials"
+      },
+      "camp": {
+        "zh": "电力/基建外溢",
+        "en": "Power & Data Center Infra"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -2,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:WMT",
+      "ticker": "WMT",
+      "code": "WMT",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "WMT"
+      },
+      "name": {
+        "zh": "沃尔玛",
+        "en": "Walmart"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": -1,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NASDAQ:COST",
+      "ticker": "COST",
+      "code": "COST",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "COST"
+      },
+      "name": {
+        "zh": "好市多",
+        "en": "Costco"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": -1,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:KO",
+      "ticker": "KO",
+      "code": "KO",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "KO"
+      },
+      "name": {
+        "zh": "可口可乐",
+        "en": "Coca-Cola"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:MCD",
+      "ticker": "MCD",
+      "code": "MCD",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "MCD"
+      },
+      "name": {
+        "zh": "麦当劳",
+        "en": "McDonald's"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": -1,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:V",
+      "ticker": "V",
+      "code": "V",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "V"
+      },
+      "name": {
+        "zh": "Visa",
+        "en": "Visa"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 2,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NYSE:JPM",
+      "ticker": "JPM",
+      "code": "JPM",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "JPM"
+      },
+      "name": {
+        "zh": "摩根大通",
+        "en": "JPMorgan Chase"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -2,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:XOM",
+      "ticker": "XOM",
+      "code": "XOM",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "XOM"
+      },
+      "name": {
+        "zh": "埃克森美孚",
+        "en": "Exxon Mobil"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "能源",
+        "en": "Energy"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 0,
+        "oil_price": 2,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "NYSE:CAT",
+      "ticker": "CAT",
+      "code": "CAT",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "CAT"
+      },
+      "name": {
+        "zh": "卡特彼勒",
+        "en": "Caterpillar"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -2,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:LLY",
+      "ticker": "LLY",
+      "code": "LLY",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "LLY"
+      },
+      "name": {
+        "zh": "礼来",
+        "en": "Eli Lilly"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "医疗保健",
+        "en": "Health Care"
+      },
+      "camp": {
+        "zh": "防御/医疗",
+        "en": "Defensive / Healthcare"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:UNH",
+      "ticker": "UNH",
+      "code": "UNH",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "UNH"
+      },
+      "name": {
+        "zh": "联合健康",
+        "en": "UnitedHealth"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "医疗保健",
+        "en": "Health Care"
+      },
+      "camp": {
+        "zh": "防御/医疗",
+        "en": "Defensive / Healthcare"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "NYSE:LMT",
+      "ticker": "LMT",
+      "code": "LMT",
+      "exchange": "NYSE",
+      "provider_symbols": {
+        "yahoo": "LMT"
+      },
+      "name": {
+        "zh": "洛克希德马丁",
+        "en": "Lockheed Martin"
+      },
+      "market": {
+        "zh": "美股",
+        "en": "US"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "防御/军工",
+        "en": "Defensive / Aerospace & Defense"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 1,
+        "recession": 1,
+        "geopolitics": 2
+      }
+    },
+    {
+      "internal_id": "SZSE:300308",
+      "ticker": "300308.SZ",
+      "code": "300308",
+      "exchange": "SZSE",
+      "provider_symbols": {
+        "yahoo": "300308.SZ"
+      },
+      "name": {
+        "zh": "中际旭创",
+        "en": "Zhongji Innolight"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "SZSE:300750",
+      "ticker": "300750.SZ",
+      "code": "300750",
+      "exchange": "SZSE",
+      "provider_symbols": {
+        "yahoo": "300750.SZ"
+      },
+      "name": {
+        "zh": "宁德时代",
+        "en": "CATL"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "新能源与高端制造",
+        "en": "EV & Clean Tech"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "SZSE:002594",
+      "ticker": "002594.SZ",
+      "code": "002594",
+      "exchange": "SZSE",
+      "provider_symbols": {
+        "yahoo": "002594.SZ"
+      },
+      "name": {
+        "zh": "比亚迪",
+        "en": "BYD"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "新能源与高端制造",
+        "en": "EV & Clean Tech"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "SSE:600519",
+      "ticker": "600519.SH",
+      "code": "600519",
+      "exchange": "SSE",
+      "provider_symbols": {
+        "yahoo": "600519.SS"
+      },
+      "name": {
+        "zh": "贵州茅台",
+        "en": "Kweichow Moutai"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "必选消费",
+        "en": "Consumer Staples"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "SSE:600900",
+      "ticker": "600900.SH",
+      "code": "600900",
+      "exchange": "SSE",
+      "provider_symbols": {
+        "yahoo": "600900.SS"
+      },
+      "name": {
+        "zh": "长江电力",
+        "en": "Yangtze Power"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "公用事业",
+        "en": "Utilities"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "SSE:601398",
+      "ticker": "601398.SH",
+      "code": "601398",
+      "exchange": "SSE",
+      "provider_symbols": {
+        "yahoo": "601398.SS"
+      },
+      "name": {
+        "zh": "工商银行",
+        "en": "ICBC"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "SSE:601899",
+      "ticker": "601899.SH",
+      "code": "601899",
+      "exchange": "SSE",
+      "provider_symbols": {
+        "yahoo": "601899.SS"
+      },
+      "name": {
+        "zh": "紫金矿业",
+        "en": "Zijin Mining"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "原材料",
+        "en": "Materials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "SSE:688981",
+      "ticker": "688981.SH",
+      "code": "688981",
+      "exchange": "SSE",
+      "provider_symbols": {
+        "yahoo": "688981.SS"
+      },
+      "name": {
+        "zh": "中芯国际",
+        "en": "SMIC"
+      },
+      "market": {
+        "zh": "A股",
+        "en": "China A"
+      },
+      "region": "CN",
+      "currency": "CNY",
+      "country": "CN",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "国产替代/自主可控",
+        "en": "China Tech Self-Reliance"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "TSE:8035",
+      "ticker": "8035.T",
+      "code": "8035",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "8035.T"
+      },
+      "name": {
+        "zh": "东京电子",
+        "en": "Tokyo Electron"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "TSE:6857",
+      "ticker": "6857.T",
+      "code": "6857",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "6857.T"
+      },
+      "name": {
+        "zh": "爱德万测试",
+        "en": "Advantest"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "AI 算力链",
+        "en": "AI Compute Supply Chain"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 2,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "TSE:7203",
+      "ticker": "7203.T",
+      "code": "7203",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "7203.T"
+      },
+      "name": {
+        "zh": "丰田汽车",
+        "en": "Toyota Motor"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "日股出口制造",
+        "en": "Japan Export Manufacturing"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": 0,
+        "usd_strength": 2,
+        "oil_price": -1,
+        "recession": -2,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "TSE:8058",
+      "ticker": "8058.T",
+      "code": "8058",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "8058.T"
+      },
+      "name": {
+        "zh": "三菱商事",
+        "en": "Mitsubishi Corp"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "工业",
+        "en": "Industrials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": 1,
+        "oil_price": 2,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "TSE:8306",
+      "ticker": "8306.T",
+      "code": "8306",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "8306.T"
+      },
+      "name": {
+        "zh": "三菱UFJ金融",
+        "en": "Mitsubishi UFJ (MUFG)"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "日本加息/再通胀",
+        "en": "Japan Reflation & Rate Hike"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 2,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "TSE:6758",
+      "ticker": "6758.T",
+      "code": "6758",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "6758.T"
+      },
+      "name": {
+        "zh": "索尼集团",
+        "en": "Sony Group"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/文娱IP",
+        "en": "Consumer & Gaming IP"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "TSE:7974",
+      "ticker": "7974.T",
+      "code": "7974",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "7974.T"
+      },
+      "name": {
+        "zh": "任天堂",
+        "en": "Nintendo"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "消费/文娱IP",
+        "en": "Consumer & Gaming IP"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 1,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 0,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "TSE:9983",
+      "ticker": "9983.T",
+      "code": "9983",
+      "exchange": "TSE",
+      "provider_symbols": {
+        "yahoo": "9983.T"
+      },
+      "name": {
+        "zh": "迅销(优衣库)",
+        "en": "Fast Retailing (Uniqlo)"
+      },
+      "market": {
+        "zh": "日股",
+        "en": "Japan"
+      },
+      "region": "JP",
+      "currency": "JPY",
+      "country": "JP",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "消费/平台",
+        "en": "Consumer & Platforms"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "HKEX:0700",
+      "ticker": "0700.HK",
+      "code": "0700",
+      "exchange": "HKEX",
+      "provider_symbols": {
+        "yahoo": "0700.HK"
+      },
+      "name": {
+        "zh": "腾讯控股",
+        "en": "Tencent"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "region": "HK",
+      "currency": "HKD",
+      "country": "HK",
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "中国互联网与科技",
+        "en": "China Internet & Tech"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "HKEX:9988",
+      "ticker": "9988.HK",
+      "code": "9988",
+      "exchange": "HKEX",
+      "provider_symbols": {
+        "yahoo": "9988.HK"
+      },
+      "name": {
+        "zh": "阿里巴巴",
+        "en": "Alibaba"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "region": "HK",
+      "currency": "HKD",
+      "country": "HK",
+      "sector": {
+        "zh": "可选消费",
+        "en": "Consumer Discretionary"
+      },
+      "camp": {
+        "zh": "中国互联网与科技",
+        "en": "China Internet & Tech"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 1,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "HKEX:1810",
+      "ticker": "1810.HK",
+      "code": "1810",
+      "exchange": "HKEX",
+      "provider_symbols": {
+        "yahoo": "1810.HK"
+      },
+      "name": {
+        "zh": "小米集团",
+        "en": "Xiaomi"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "region": "HK",
+      "currency": "HKD",
+      "country": "HK",
+      "sector": {
+        "zh": "信息技术",
+        "en": "Information Technology"
+      },
+      "camp": {
+        "zh": "消费与智能出行",
+        "en": "Consumer Electronics & EV"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "verified",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 2,
+        "us_rates": -1,
+        "usd_strength": 0,
+        "oil_price": 1,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "HKEX:0941",
+      "ticker": "0941.HK",
+      "code": "0941",
+      "exchange": "HKEX",
+      "provider_symbols": {
+        "yahoo": "0941.HK"
+      },
+      "name": {
+        "zh": "中国移动",
+        "en": "China Mobile"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "region": "HK",
+      "currency": "HKD",
+      "country": "HK",
+      "sector": {
+        "zh": "通信服务",
+        "en": "Communication Services"
+      },
+      "camp": {
+        "zh": "中国内需与红利",
+        "en": "China Domestic & Dividend"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": -1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    },
+    {
+      "internal_id": "HKEX:0883",
+      "ticker": "0883.HK",
+      "code": "0883",
+      "exchange": "HKEX",
+      "provider_symbols": {
+        "yahoo": "0883.HK"
+      },
+      "name": {
+        "zh": "中国海洋石油",
+        "en": "CNOOC"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "region": "HK",
+      "currency": "HKD",
+      "country": "HK",
+      "sector": {
+        "zh": "能源",
+        "en": "Energy"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 0,
+        "usd_strength": 0,
+        "oil_price": 2,
+        "recession": -1,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "HKEX:0005",
+      "ticker": "0005.HK",
+      "code": "0005",
+      "exchange": "HKEX",
+      "provider_symbols": {
+        "yahoo": "0005.HK"
+      },
+      "name": {
+        "zh": "汇丰控股",
+        "en": "HSBC Holdings"
+      },
+      "market": {
+        "zh": "港股",
+        "en": "Hong Kong"
+      },
+      "region": "HK",
+      "currency": "HKD",
+      "country": "HK",
+      "sector": {
+        "zh": "金融",
+        "en": "Financials"
+      },
+      "camp": {
+        "zh": "周期/金融/能源",
+        "en": "Cyclicals / Financials / Energy"
+      },
+      "asset_type": "equity",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 1,
+        "us_rates": 1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": -1,
+        "geopolitics": -1
+      }
+    },
+    {
+      "internal_id": "NASDAQ:TLT",
+      "ticker": "TLT",
+      "code": "TLT",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "TLT"
+      },
+      "name": {
+        "zh": "长期美债ETF",
+        "en": "20+ Yr Treasury ETF"
+      },
+      "market": {
+        "zh": "全球对冲",
+        "en": "Global Hedge"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "债券",
+        "en": "Fixed Income"
+      },
+      "camp": {
+        "zh": "对冲资产",
+        "en": "Hedge Assets"
+      },
+      "asset_type": "etf",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": -1,
+        "us_consumption": -1,
+        "cn_demand": 0,
+        "us_rates": -2,
+        "usd_strength": 0,
+        "oil_price": -1,
+        "recession": 2,
+        "geopolitics": 1
+      }
+    },
+    {
+      "internal_id": "NYSEARCA:GLD",
+      "ticker": "GLD",
+      "code": "GLD",
+      "exchange": "NYSEARCA",
+      "provider_symbols": {
+        "yahoo": "GLD"
+      },
+      "name": {
+        "zh": "黄金ETF",
+        "en": "Gold ETF"
+      },
+      "market": {
+        "zh": "全球对冲",
+        "en": "Global Hedge"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "大宗商品",
+        "en": "Commodities"
+      },
+      "camp": {
+        "zh": "对冲资产",
+        "en": "Hedge Assets"
+      },
+      "asset_type": "etf",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": -1,
+        "usd_strength": -1,
+        "oil_price": 1,
+        "recession": 1,
+        "geopolitics": 2
+      }
+    },
+    {
+      "internal_id": "NASDAQ:SHV",
+      "ticker": "SHV",
+      "code": "SHV",
+      "exchange": "NASDAQ",
+      "provider_symbols": {
+        "yahoo": "SHV"
+      },
+      "name": {
+        "zh": "短期美债ETF",
+        "en": "Short Treasury ETF"
+      },
+      "market": {
+        "zh": "全球对冲",
+        "en": "Global Hedge"
+      },
+      "region": "US",
+      "currency": "USD",
+      "country": "US",
+      "sector": {
+        "zh": "现金等价物",
+        "en": "Cash Equivalents"
+      },
+      "camp": {
+        "zh": "对冲资产",
+        "en": "Hedge Assets"
+      },
+      "asset_type": "etf",
+      "ipo_date": null,
+      "data_status": "partial",
+      "updated_at": "2026-12-12",
+      "factors": {
+        "ai_capex": 0,
+        "us_consumption": 0,
+        "cn_demand": 0,
+        "us_rates": 1,
+        "usd_strength": 1,
+        "oil_price": 0,
+        "recession": 1,
+        "geopolitics": 0
+      }
+    }
+  ]
+}

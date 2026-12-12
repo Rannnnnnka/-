@@ -1,0 +1,78 @@
+name: Sync Real Market Data (Post-Close)
+
+# Cross-Market Trading Hours & Timezone Schedule:
+# - Tokyo (TSE, JST UTC+9):            closes 06:00 UTC (15:00 JST)
+# - Shanghai / Shenzhen (CST UTC+8):   closes 07:00 UTC (15:00 CST)
+# - Hong Kong (HKEX, HKT UTC+8):       closes 08:00 UTC (16:00 HKT)
+# - US (NASDAQ / NYSE, EST/EDT):       closes 21:00 UTC (EST) / 20:00 UTC (EDT)
+#
+# Running at 21:30 UTC Monday-Friday guarantees all 4 markets have settled their
+# daily closes (including US standard-time close + 30 min settlement buffer).
+# Holiday closures are handled safely: incremental sync preserves cached bars on empty days,
+# and weekly returns strictly require consecutive single-week (W-FRI) intervals.
+
+on:
+  schedule:
+    - cron: '30 21 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: 'Optional comma-separated tickers to sync (leave empty for full pool)'
+        required: false
+        default: ''
+      force_full:
+        description: 'Force full 1-year re-fetch instead of incremental overlap sync'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-real-market-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22+
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run incremental real market data sync
+        env:
+          # Optional server-side proxy or commercial provider API key (never committed to repo)
+          YAHOO_CHART_BASE_URL: ${{ secrets.YAHOO_CHART_BASE_URL }}
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.tickers }}" ]; then
+            ARGS="$ARGS --tickers=${{ github.event.inputs.tickers }}"
+          fi
+          if [ "${{ github.event.inputs.force_full }}" = "true" ]; then
+            ARGS="$ARGS --force-full"
+          fi
+          npm run sync:market -- $ARGS
+
+      - name: Print data quality & coverage status
+        run: npm run sync:status
+
+      - name: Run regression & architecture verification tests
+        run: npm test
+
+      - name: Commit updated real market cache if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/real_daily_cache.json data/real_market_factors.json
+          if git diff --staged --quiet; then
+            echo "No real market data changes to commit."
+          else
+            git commit -m "chore(data): scheduled post-close real market data sync"
+            git push
+          fi

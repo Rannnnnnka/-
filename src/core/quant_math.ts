@@ -68,8 +68,111 @@ export interface FactorExposureMetric {
   validWeeks: number;
 }
 
+export interface ConcentrationMetrics {
+  activeCount: number;
+  hhi: number;
+  effectiveHoldingsN: number;
+  top1Weight: number;
+  top3Weight: number;
+}
+
+export interface LeaveOutBasketResult {
+  returns: ReturnSeriesMap;
+  remainingIds: string[];
+  excludedOverlapIds: string[];
+  totalCount: number;
+  coverageRatio: number;
+}
+
+export interface HistoricalSubperiodStats {
+  status: 'ok' | 'insufficient_data';
+  evaluatedWeeks: number;
+  availableWeightRatio: number;
+  isPartialSubportfolio: boolean;
+  includedIds: string[];
+  excludedIds: string[];
+  cumulativeReturn: number | null;
+  maxDrawdown: number | null;
+  jointDownWeeks: number;
+}
+
 // ============================================================================
-// 1. Weekly Friday (W-FRI) Alignment & Log Returns
+// 1. Concentration & Currency Return Math
+// ============================================================================
+
+/**
+ * Computes capital concentration metrics from non-negative holding values.
+ * Only positive entries (> 0) participate. Returns exact floating-point metrics.
+ */
+export function computeConcentrationMetrics(positiveValues: number[]): ConcentrationMetrics {
+  const clean = positiveValues.filter((v) => Number.isFinite(v) && v > 0);
+  const total = clean.reduce((s, v) => s + v, 0);
+  if (clean.length === 0 || total <= 0) {
+    return {
+      activeCount: 0,
+      hhi: 0,
+      effectiveHoldingsN: 0,
+      top1Weight: 0,
+      top3Weight: 0,
+    };
+  }
+
+  const weights = clean.map((v) => v / total).sort((a, b) => b - a);
+  const hhi = weights.reduce((s, w) => s + w * w, 0);
+  const effectiveHoldingsN = hhi > 0 ? 1 / hhi : 0;
+  const top1Weight = weights[0] ?? 0;
+  const top3Weight = weights.slice(0, 3).reduce((s, w) => s + w, 0);
+
+  return {
+    activeCount: weights.length,
+    hhi,
+    effectiveHoldingsN,
+    top1Weight,
+    top3Weight,
+  };
+}
+
+/**
+ * Exact base-currency simple return from local simple return and FX simple return,
+ * where FX is quoted as base-currency units per 1 unit of foreign currency:
+ * r_base = (1 + r_local) * (1 + r_fx) - 1
+ */
+export function convertLocalToBaseSimpleReturn(
+  localSimpleReturn: number,
+  fxSimpleReturn: number,
+): number {
+  return (1 + localSimpleReturn) * (1 + fxSimpleReturn) - 1;
+}
+
+/**
+ * Converts a weekly log-return series in local currency into base-currency log returns
+ * using a weekly FX log-return series (base currency per 1 unit of local currency).
+ * Because ln(P_t * FX_t / (P_{t-1} * FX_{t-1})) = ln(P_t / P_{t-1}) + ln(FX_t / FX_{t-1}),
+ * exact log-return addition equals ln((1 + r_local_simple) * (1 + r_fx_simple)).
+ * Only weeks where BOTH asset and FX single-week returns exist are emitted.
+ */
+export function convertLogReturnsToBaseCurrency(
+  localLogReturns: ReturnSeriesMap,
+  fxLogReturns: ReturnSeriesMap | null,
+  isSameCurrency: boolean,
+): ReturnSeriesMap {
+  if (isSameCurrency) {
+    return new Map(localLogReturns);
+  }
+  const out: ReturnSeriesMap = new Map();
+  if (!fxLogReturns) return out;
+
+  for (const [week, rLocal] of localLogReturns.entries()) {
+    const rFx = fxLogReturns.get(week);
+    if (rFx !== undefined && Number.isFinite(rLocal) && Number.isFinite(rFx)) {
+      out.set(week, rLocal + rFx);
+    }
+  }
+  return out;
+}
+
+// ============================================================================
+// 2. Weekly Friday (W-FRI) Alignment & Strict Single-Week Returns
 // ============================================================================
 
 /**
@@ -124,8 +227,9 @@ export function resampleToWeeklyFriday(daily: DailyPricePoint[]): WeeklyClosePoi
 }
 
 /**
- * Computes weekly log returns r_t = ln(P_t / P_{t-1}) from daily closes.
- * Skips gaps wider than 2 calendar weeks to prevent distorted multi-week jumps.
+ * Computes STRICT single-week log returns r_t = ln(P_t / P_{t-1}) from W-FRI closes.
+ * Multi-week returns across full-week market closures (weekGap !== 1) are excluded
+ * so 2-week cumulative returns are never mixed with 1-week returns.
  */
 export function computeWeeklyLogReturns(daily: DailyPricePoint[]): ReturnSeriesMap {
   const weekly = resampleToWeeklyFriday(daily);
@@ -137,7 +241,7 @@ export function computeWeeklyLogReturns(daily: DailyPricePoint[]): ReturnSeriesM
     const prevMs = Date.parse(`${prev.week}T00:00:00Z`);
     const currMs = Date.parse(`${curr.week}T00:00:00Z`);
     const weekGap = Math.round((currMs - prevMs) / (7 * 24 * 3600 * 1000));
-    if (weekGap <= 0 || weekGap > 2) continue;
+    if (weekGap !== 1) continue;
 
     const r = Math.log(curr.close / prev.close);
     if (Number.isFinite(r)) {
@@ -147,9 +251,6 @@ export function computeWeeklyLogReturns(daily: DailyPricePoint[]): ReturnSeriesM
   return returns;
 }
 
-/**
- * Converts a plain object Record<week, return> into a clean ReturnSeriesMap.
- */
 export function recordToReturnMap(rec: Record<string, number> | undefined | null): ReturnSeriesMap {
   const map: ReturnSeriesMap = new Map();
   if (!rec) return map;
@@ -161,9 +262,6 @@ export function recordToReturnMap(rec: Record<string, number> | undefined | null
   return map;
 }
 
-/**
- * Converts a ReturnSeriesMap into a sorted plain object for JSON serialization.
- */
 export function returnMapToRecord(map: ReturnSeriesMap, decimals = 6): Record<string, number> {
   const out: Record<string, number> = {};
   const factor = Math.pow(10, decimals);
@@ -178,7 +276,6 @@ export function returnMapToRecord(map: ReturnSeriesMap, decimals = 6): Record<st
 
 /**
  * Strict pairwise deletion alignment between two series within an optional week window.
- * Never performs global wide-table dropna across unrelated series.
  */
 export function alignPairwise(
   seriesA: ReturnSeriesMap,
@@ -203,7 +300,7 @@ export function alignPairwise(
 }
 
 // ============================================================================
-// 2. OLS Regression, Student-t p-Value, and Spearman Rank Correlation
+// 3. OLS Regression, Student-t p-Value, and Spearman Rank Correlation
 // ============================================================================
 
 function logGamma(z: number): number {
@@ -431,7 +528,7 @@ export function spearmanCorrelation(
 }
 
 // ============================================================================
-// 3. Residuals, Factor Orthogonalization, Matrix & Portfolio Exposure Primitives
+// 4. Residuals, Self-Overlap-Free Theme Baskets, Matrices & Stress Subperiods
 // ============================================================================
 
 export function extractBenchmarkResiduals(
@@ -498,6 +595,49 @@ export function computeEqualWeightBasketReturns(
   return basketReturns;
 }
 
+/**
+ * Computes equal-weighted basket returns after stripping excluded IDs
+ * (removes self-mechanical correlation when tested asset(s) belong to the basket).
+ */
+export function computeLeaveOutBasketReturns(
+  memberIds: string[],
+  returnsById: Record<string, ReturnSeriesMap | undefined>,
+  excludedIds: Set<string>,
+  sortedWeeks: string[],
+): LeaveOutBasketResult {
+  const remainingIds: string[] = [];
+  const excludedOverlapIds: string[] = [];
+
+  for (const id of memberIds) {
+    if (excludedIds.has(id)) {
+      excludedOverlapIds.push(id);
+    } else if (returnsById[id] && returnsById[id]!.size > 0) {
+      remainingIds.push(id);
+    }
+  }
+
+  const totalCount = memberIds.length;
+  const coverageRatio = totalCount > 0 ? remainingIds.length / totalCount : 0;
+  if (remainingIds.length === 0) {
+    return {
+      returns: new Map(),
+      remainingIds,
+      excludedOverlapIds,
+      totalCount,
+      coverageRatio: 0,
+    };
+  }
+
+  const maps = remainingIds.map((id) => returnsById[id]!);
+  return {
+    returns: computeEqualWeightBasketReturns(maps, sortedWeeks),
+    remainingIds,
+    excludedOverlapIds,
+    totalCount,
+    coverageRatio,
+  };
+}
+
 export function orthogonalizeFactor(
   basketReturns: ReturnSeriesMap,
   benchmarkReturns: ReturnSeriesMap | undefined,
@@ -535,6 +675,65 @@ export function orthogonalizeFactor(
     betaToBenchmark: ols.beta,
     factorReturns,
   };
+}
+
+/**
+ * Computes pairwise Spearman correlation matrix directly on raw return maps (before stripping benchmarks).
+ */
+export function computeRawPairwiseSpearmanMatrix(
+  ids: string[],
+  returnsById: Record<string, ReturnSeriesMap | undefined>,
+  allowedWeeks: Set<string>,
+  minSamples = DEFAULT_MIN_VALID_WEEKS,
+): Record<string, Record<string, PairwiseCorrelationMetric>> {
+  const matrix: Record<string, Record<string, PairwiseCorrelationMetric>> = {};
+
+  for (let i = 0; i < ids.length; i++) {
+    const idA = ids[i];
+    matrix[idA] = {};
+    const mapA = returnsById[idA];
+    const countA = mapA ? [...mapA.keys()].filter((w) => allowedWeeks.has(w)).length : 0;
+
+    for (let j = 0; j < ids.length; j++) {
+      const idB = ids[j];
+      if (i === j) {
+        const ok = countA >= minSamples;
+        matrix[idA][idB] = {
+          status: ok ? 'self' : 'insufficient_data',
+          corr: ok ? 1 : null,
+          validWeeks: countA,
+        };
+        continue;
+      }
+
+      const mapB = returnsById[idB];
+      if (!mapA || !mapB) {
+        matrix[idA][idB] = {
+          status: 'insufficient_data',
+          corr: null,
+          validWeeks: 0,
+        };
+        continue;
+      }
+
+      const aligned = alignPairwise(mapA, mapB, allowedWeeks);
+      const rho = spearmanCorrelation(aligned.x, aligned.y, minSamples);
+      if (rho === null || aligned.weeks.length < minSamples) {
+        matrix[idA][idB] = {
+          status: 'insufficient_data',
+          corr: null,
+          validWeeks: aligned.weeks.length,
+        };
+      } else {
+        matrix[idA][idB] = {
+          status: 'ok',
+          corr: rho,
+          validWeeks: aligned.weeks.length,
+        };
+      }
+    }
+  }
+  return matrix;
 }
 
 export function computePairwiseSpearmanMatrix(
@@ -591,35 +790,76 @@ export function computePairwiseSpearmanMatrix(
   return matrix;
 }
 
-export function computeWeightedPortfolioResiduals(
+/**
+ * Computes fixed-cohort portfolio residual series WITHOUT silently changing cohort composition
+ * from week to week. Only holdings with valid residual coverage across the window are included
+ * in the evaluated subportfolio; returns both the series and exact coverage ratio.
+ */
+export function computeFixedCohortPortfolioSeries(
   ids: string[],
   weightsById: Record<string, number>,
-  residualsById: Record<string, ResidualSeriesResult>,
+  seriesById: Record<string, ReturnSeriesMap | undefined>,
   sortedWeeks: string[],
-): ReturnSeriesMap {
-  const out: ReturnSeriesMap = new Map();
+  minSamples = DEFAULT_MIN_VALID_WEEKS,
+): {
+  series: ReturnSeriesMap;
+  includedIds: string[];
+  excludedIds: string[];
+  coveredWeightRatio: number;
+} {
   const totalWeight = ids.reduce((s, id) => s + Math.max(0, weightsById[id] ?? 0), 0);
-  if (ids.length === 0 || totalWeight <= 0) return out;
+  if (ids.length === 0 || totalWeight <= 0) {
+    return { series: new Map(), includedIds: [], excludedIds: [...ids], coveredWeightRatio: 0 };
+  }
 
-  for (const week of sortedWeeks) {
-    let sum = 0;
-    let denom = 0;
-    for (const id of ids) {
-      const w = Math.max(0, weightsById[id] ?? 0);
-      if (w <= 0) continue;
-      const res = residualsById[id];
-      if (!res || res.status !== 'ok') continue;
-      const val = res.residuals.get(week);
-      if (val !== undefined && Number.isFinite(val)) {
-        sum += w * val;
-        denom += w;
-      }
-    }
-    if (denom > 0) {
-      out.set(week, sum / denom);
+  const allowed = new Set(sortedWeeks);
+  const includedIds: string[] = [];
+  const excludedIds: string[] = [];
+  let coveredWeight = 0;
+
+  for (const id of ids) {
+    const w = Math.max(0, weightsById[id] ?? 0);
+    if (w <= 0) continue;
+    const s = seriesById[id];
+    const count = s ? [...s.keys()].filter((wk) => allowed.has(wk)).length : 0;
+    if (s && count >= minSamples) {
+      includedIds.push(id);
+      coveredWeight += w;
+    } else {
+      excludedIds.push(id);
     }
   }
-  return out;
+
+  const out: ReturnSeriesMap = new Map();
+  if (includedIds.length === 0 || coveredWeight <= 0) {
+    return { series: out, includedIds, excludedIds, coveredWeightRatio: 0 };
+  }
+
+  // Strictly require ALL included cohort members to be present on a given week
+  // so weights remain constant and never silently shift across weeks!
+  for (const week of sortedWeeks) {
+    let allPresent = true;
+    let weightedSimple = 0;
+    for (const id of includedIds) {
+      const logR = seriesById[id]?.get(week);
+      if (logR === undefined || !Number.isFinite(logR)) {
+        allPresent = false;
+        break;
+      }
+      const normW = Math.max(0, weightsById[id] ?? 0) / coveredWeight;
+      weightedSimple += normW * (Math.exp(logR) - 1);
+    }
+    if (allPresent && weightedSimple > -1) {
+      out.set(week, Math.log(1 + weightedSimple));
+    }
+  }
+
+  return {
+    series: out,
+    includedIds,
+    excludedIds,
+    coveredWeightRatio: coveredWeight / totalWeight,
+  };
 }
 
 export function regressOnFactors(
@@ -666,4 +906,112 @@ export function regressOnFactors(
     }
   }
   return out;
+}
+
+/**
+ * Simulates buy-and-hold (drifting from initial target weights without silent weekly redistribution)
+ * over a selected historical window to evaluate cumulative return, max drawdown, and joint-down weeks.
+ */
+export function computeSubperiodDrawdownStats(
+  ids: string[],
+  weightsById: Record<string, number>,
+  logReturnsById: Record<string, ReturnSeriesMap | undefined>,
+  sortedWeeks: string[],
+  minSamples = DEFAULT_MIN_VALID_WEEKS,
+): HistoricalSubperiodStats {
+  const cohort = computeFixedCohortPortfolioSeries(
+    ids,
+    weightsById,
+    logReturnsById,
+    sortedWeeks,
+    minSamples,
+  );
+
+  if (cohort.includedIds.length === 0 || cohort.coveredWeightRatio <= 0) {
+    return {
+      status: 'insufficient_data',
+      evaluatedWeeks: 0,
+      availableWeightRatio: 0,
+      isPartialSubportfolio: cohort.excludedIds.length > 0,
+      includedIds: cohort.includedIds,
+      excludedIds: cohort.excludedIds,
+      cumulativeReturn: null,
+      maxDrawdown: null,
+      jointDownWeeks: 0,
+    };
+  }
+
+  // Buy-and-hold wealth path starting from initial normalized weights of included cohort
+  const totalIncludedWeight = cohort.includedIds.reduce(
+    (s, id) => s + Math.max(0, weightsById[id] ?? 0),
+    0,
+  );
+  const holdingsWealth = new Map<string, number>();
+  for (const id of cohort.includedIds) {
+    holdingsWealth.set(id, Math.max(0, weightsById[id] ?? 0) / totalIncludedWeight);
+  }
+
+  let validWeeksCount = 0;
+  let peakWealth = 1.0;
+  let maxDrawdown = 0;
+  let jointDownWeeks = 0;
+
+  for (const week of sortedWeeks) {
+    let allPresent = true;
+    for (const id of cohort.includedIds) {
+      const r = logReturnsById[id]?.get(week);
+      if (r === undefined || !Number.isFinite(r)) {
+        allPresent = false;
+        break;
+      }
+    }
+    if (!allPresent) continue;
+
+    validWeeksCount++;
+    let allDown = true;
+    let totalWealth = 0;
+    for (const id of cohort.includedIds) {
+      const r = logReturnsById[id]!.get(week)!;
+      if (r >= 0) allDown = false;
+      const nextW = (holdingsWealth.get(id) ?? 0) * Math.exp(r);
+      holdingsWealth.set(id, nextW);
+      totalWealth += nextW;
+    }
+
+    if (cohort.includedIds.length >= 2 && allDown) {
+      jointDownWeeks++;
+    }
+    if (totalWealth > peakWealth) peakWealth = totalWealth;
+    const dd = peakWealth > 0 ? (totalWealth - peakWealth) / peakWealth : 0;
+    if (dd < maxDrawdown) maxDrawdown = dd;
+  }
+
+  if (validWeeksCount < minSamples) {
+    return {
+      status: 'insufficient_data',
+      evaluatedWeeks: validWeeksCount,
+      availableWeightRatio: cohort.coveredWeightRatio,
+      isPartialSubportfolio: cohort.excludedIds.length > 0,
+      includedIds: cohort.includedIds,
+      excludedIds: cohort.excludedIds,
+      cumulativeReturn: null,
+      maxDrawdown: null,
+      jointDownWeeks: 0,
+    };
+  }
+
+  let finalWealth = 0;
+  for (const v of holdingsWealth.values()) finalWealth += v;
+
+  return {
+    status: 'ok',
+    evaluatedWeeks: validWeeksCount,
+    availableWeightRatio: cohort.coveredWeightRatio,
+    isPartialSubportfolio: cohort.excludedIds.length > 0,
+    includedIds: cohort.includedIds,
+    excludedIds: cohort.excludedIds,
+    cumulativeReturn: finalWealth - 1,
+    maxDrawdown,
+    jointDownWeeks,
+  };
 }

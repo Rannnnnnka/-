@@ -97,10 +97,14 @@
         ".SZ"
       ],
       "benchmark": "000300.SS",
-      "fallback_benchmark": null,
+      "fallback_benchmark": "510300.SS",
       "benchmark_name": {
         "zh": "A股大盘（沪深300）",
         "en": "China A Broad Market (CSI 300)"
+      },
+      "fallback_benchmark_name": {
+        "zh": "A股大盘（沪深300ETF 510300.SS）",
+        "en": "China A Broad Market (CSI 300 ETF 510300.SS)"
       },
       "timezone": "Asia/Shanghai"
     }
@@ -288,8 +292,8 @@
       "en": "Hidden Overlap"
     },
     "hidden_cluster_template": {
-      "zh": "你持有的 {stockA} 与 {stockB} 虽然属于不同行业，但剔除大盘涨跌后，{period}的联动度高达 {pct}%，实际上在同涨同跌，分散风险的效果有限。",
-      "en": "Although {stockA} and {stockB} sit in different sectors, after stripping out broad market moves their co-movement reached {pct}% over {period}. They effectively rise and fall together, limiting true diversification."
+      "zh": "你持有的 {stockA} 与 {stockB} 虽然属于不同行业，但扣除各自大盘波动后，{period}（共 {weeks} 个共同有效周）呈现强同向波动（系数 {coeff}），分散风险的效果有限。",
+      "en": "Although {stockA} and {stockB} sit in different sectors, after removing broad market moves over {period} ({weeks} common valid weeks) they show strong positive co-movement (coefficient {coeff}), limiting diversification."
     },
     "insufficient_data_message": {
       "zh": "该标的上市时间较短或暂无数据，暂不参与联动评估",
@@ -305,8 +309,8 @@
         "en": "Independent"
       },
       "negative": {
-        "zh": "反向对冲",
-        "en": "Offset / Hedge"
+        "zh": "偏反向波动",
+        "en": "Inverse Co-Movement"
       }
     },
     "radar_direction": {

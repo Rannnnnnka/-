@@ -15,6 +15,20 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-vendor')) {
+            return 'vendor-charts';
+          }
+          if (id.includes('node_modules/react')) {
+            return 'vendor-react';
+          }
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/api/yf': {

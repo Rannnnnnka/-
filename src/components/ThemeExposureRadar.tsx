@@ -11,26 +11,29 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
+  FlaskConical,
   Layers,
   PieChart as PieIcon,
   Radar,
   Sparkles,
 } from 'lucide-react';
-import type { Asset } from '@/data/portfolioData';
 import { useI18n, type MarketPalette } from '@/i18n';
-import { getLocalizedStockField } from '@/services/data_loader';
-import type {
-  ThemeTendency,
-  TranslatedPortfolioAnalysis,
-  TranslatedThemeCard,
-} from '@/presenters/text_translator';
 import { marketBadgeColor } from '@/lib/analysis';
+import type { ActiveHolding } from '@/lib/portfolio_engine';
+import {
+  formatPct,
+  type ThemeTendency,
+  type TranslatedPortfolioAnalysis,
+  type TranslatedThemeCard,
+} from '@/presenters/text_translator';
+import { getLocalizedStockField } from '@/services/data_loader';
 
 interface Props {
-  assets: Asset[];
-  amounts: Record<string, number>;
+  activeHoldings: ActiveHolding[];
+  cohortCoverageWeight: number;
   analysis: TranslatedPortfolioAnalysis;
 }
 
@@ -60,7 +63,11 @@ function getTendencyCardStyle(tendency: ThemeTendency, palette: MarketPalette): 
   return 'border-line bg-base';
 }
 
-export default function ThemeExposureRadar({ assets, amounts, analysis }: Props) {
+export default function ThemeExposureRadar({
+  activeHoldings,
+  cohortCoverageWeight,
+  analysis,
+}: Props) {
   const { lang, t, palette } = useI18n();
   const [scope, setScope] = useState<'portfolio' | 'asset'>('portfolio');
   const [activeTicker, setActiveTicker] = useState<string | null>(null);
@@ -68,19 +75,14 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
   const [showMutedThemes, setShowMutedThemes] = useState(false);
 
   useEffect(() => {
-    if (assets.length === 0) {
+    if (activeHoldings.length === 0) {
       setActiveTicker(null);
       return;
     }
-    if (!activeTicker || !assets.some((a) => a.ticker === activeTicker)) {
-      setActiveTicker(assets[0].ticker);
+    if (!activeTicker || !activeHoldings.some((h) => h.ticker === activeTicker)) {
+      setActiveTicker(activeHoldings[0].ticker);
     }
-  }, [assets, activeTicker]);
-
-  const totalAmount = useMemo(
-    () => assets.reduce((s, a) => s + Math.max(0, amounts[a.ticker] ?? 0), 0),
-    [assets, amounts],
-  );
+  }, [activeHoldings, activeTicker]);
 
   const allThemes: TranslatedThemeCard[] = useMemo(() => {
     if (scope === 'portfolio') return analysis.portfolioThemes;
@@ -88,8 +90,14 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
     return analysis.assetThemesByTicker[activeTicker] ?? [];
   }, [scope, activeTicker, analysis.portfolioThemes, analysis.assetThemesByTicker]);
 
-  const significantThemes = useMemo(() => allThemes.filter((tItem) => tItem.isSignificant), [allThemes]);
-  const mutedThemes = useMemo(() => allThemes.filter((tItem) => !tItem.isSignificant), [allThemes]);
+  const significantThemes = useMemo(
+    () => allThemes.filter((tItem) => tItem.isSignificant),
+    [allThemes],
+  );
+  const mutedThemes = useMemo(
+    () => allThemes.filter((tItem) => !tItem.isSignificant),
+    [allThemes],
+  );
 
   const visibleChartThemes = useMemo(() => {
     if (significantThemes.length === 0) return showMutedThemes ? allThemes : [];
@@ -103,6 +111,8 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
           ? prev
           : significantThemes[0].themeId,
       );
+    } else if (allThemes.length > 0) {
+      setSelectedThemeId(allThemes[0].themeId);
     } else {
       setSelectedThemeId(null);
     }
@@ -113,9 +123,9 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
     [allThemes, selectedThemeId],
   );
 
-  const activeAsset = useMemo(
-    () => assets.find((a) => a.ticker === activeTicker) ?? null,
-    [assets, activeTicker],
+  const activeHolding = useMemo(
+    () => activeHoldings.find((h) => h.ticker === activeTicker) ?? null,
+    [activeHoldings, activeTicker],
   );
 
   const activeAssetUnavailable = useMemo(
@@ -126,11 +136,21 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
     [scope, activeTicker, analysis.unavailableAssets],
   );
 
-  const activeAssetName = activeAsset
-    ? getLocalizedStockField(activeAsset.ticker, 'name', activeAsset.name, lang)
+  const activeAssetName = activeHolding
+    ? getLocalizedStockField(
+        activeHolding.ticker,
+        'name',
+        activeHolding.asset?.name ?? activeHolding.ticker,
+        lang,
+      )
     : '';
-  const activeAssetSector = activeAsset
-    ? getLocalizedStockField(activeAsset.ticker, 'sector', activeAsset.gics_sector, lang)
+  const activeAssetSector = activeHolding
+    ? getLocalizedStockField(
+        activeHolding.ticker,
+        'sector',
+        activeHolding.asset?.gics_sector ?? '—',
+        lang,
+      )
     : '';
 
   const mutedSeparator = t('meta.listSeparator');
@@ -148,6 +168,12 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
             <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] text-sky-300">
               {t('radar.badge', { window: analysis.windowLabel })}
             </span>
+            {analysis.isSimulated && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                <FlaskConical size={11} aria-hidden="true" />
+                {t('dataBanner.demoBadge')}
+              </span>
+            )}
           </div>
           <p className="mt-1 text-xs leading-relaxed text-slate-400">{t('radar.subtitle')}</p>
         </div>
@@ -161,21 +187,21 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
             type="button"
             aria-pressed={scope === 'portfolio'}
             onClick={() => setScope('portfolio')}
-            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors ${
               scope === 'portfolio'
                 ? 'bg-sky-500/20 text-sky-200'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <PieIcon size={12} aria-hidden="true" />
-            {t('radar.scopePortfolio')}
+            {t('radar.scopePortfolio', { pct: formatPct(cohortCoverageWeight, 0) })}
           </button>
           <button
             type="button"
             aria-pressed={scope === 'asset'}
             onClick={() => setScope('asset')}
-            disabled={assets.length === 0}
-            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 disabled:cursor-not-allowed disabled:opacity-40 ${
+            disabled={activeHoldings.length === 0}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               scope === 'asset'
                 ? 'bg-sky-500/20 text-sky-200'
                 : 'text-slate-400 hover:text-slate-200'
@@ -188,35 +214,45 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
       </div>
 
       {/* 单股视角：持仓标的切换条 */}
-      {scope === 'asset' && assets.length > 0 && (
+      {scope === 'asset' && activeHoldings.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-base p-2.5">
           <span className="mr-1 text-[11px] text-slate-500">{t('radar.pickStock')}</span>
-          {assets.map((a) => {
-            const isSel = a.ticker === activeTicker;
-            const isUnavailable = analysis.unavailableAssets.some((u) => u.ticker === a.ticker);
-            const weightPct =
-              totalAmount > 0
-                ? ((Math.max(0, amounts[a.ticker] ?? 0) / totalAmount) * 100).toFixed(1)
-                : '0.0';
-            const stockName = getLocalizedStockField(a.ticker, 'name', a.name, lang);
-            const stockMarket = getLocalizedStockField(a.ticker, 'market', a.market, lang);
+          {activeHoldings.map((h) => {
+            const isSel = h.ticker === activeTicker;
+            const isUnavailable = analysis.unavailableAssets.some((u) => u.ticker === h.ticker);
+            const stockName = getLocalizedStockField(
+              h.ticker,
+              'name',
+              h.asset?.name ?? h.ticker,
+              lang,
+            );
+            const stockMarket = getLocalizedStockField(
+              h.ticker,
+              'market',
+              h.asset?.market ?? 'US',
+              lang,
+            );
             return (
               <button
-                key={a.ticker}
+                key={h.ticker}
                 type="button"
                 aria-pressed={isSel}
-                onClick={() => setActiveTicker(a.ticker)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+                onClick={() => setActiveTicker(h.ticker)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
                   isSel
                     ? 'border-sky-500/50 bg-sky-500/15 text-sky-200'
                     : 'border-line bg-card text-slate-300 hover:border-slate-600'
                 }`}
               >
-                <span className={`rounded border px-1 py-0.2 text-[10px] ${marketBadgeColor(stockMarket)}`}>
+                <span
+                  className={`rounded border px-1 py-0.2 text-[10px] ${marketBadgeColor(
+                    stockMarket,
+                  )}`}
+                >
                   {stockMarket}
                 </span>
                 <span>{stockName}</span>
-                <span className="text-[10px] text-slate-500">{weightPct}%</span>
+                <span className="text-[10px] text-slate-500">{formatPct(h.weight)}%</span>
                 {isUnavailable && (
                   <span className="rounded bg-amber-500/20 px-1 text-[10px] text-amber-300">
                     {t('radar.unavailableTag')}
@@ -228,25 +264,27 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
         </div>
       )}
 
-      {assets.length === 0 ? (
+      {activeHoldings.length === 0 ? (
         <div className="mt-4 flex h-44 items-center justify-center rounded-lg border border-dashed border-line bg-base/60 text-xs text-slate-500">
           {t('radar.emptyHoldings')}
         </div>
       ) : activeAssetUnavailable ? (
         <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
           <strong className="text-amber-100">
-            {activeAssetName} ({activeAsset?.ticker})
+            {activeAssetName} ({activeHolding?.ticker})
           </strong>
           : {analysis.unavailableAssets.find((u) => u.ticker === activeTicker)?.message}
         </div>
       ) : (
         <div className="mt-4 space-y-4">
-          {/* 方向图例说明 */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-slate-200">
               {scope === 'portfolio'
                 ? t('radar.portfolioChartTitle')
-                : t('radar.assetChartTitle', { name: activeAssetName, sector: activeAssetSector })}
+                : t('radar.assetChartTitle', {
+                    name: activeAssetName,
+                    sector: activeAssetSector,
+                  })}
             </span>
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
               <span className="inline-flex items-center gap-1.5">
@@ -264,9 +302,8 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
             </div>
           </div>
 
-          {/* 双向横向柱状图 + 点击展开白话解读 */}
           <div className="grid gap-4 lg:grid-cols-[1.2fr,1fr]">
-            <div className="rounded-lg border border-line bg-base p-4">
+            <div className="min-w-0 rounded-lg border border-line bg-base p-4">
               {visibleChartThemes.length === 0 ? (
                 <div className="flex h-48 flex-col items-center justify-center text-center">
                   <Sparkles size={20} className="mb-2 text-slate-500" aria-hidden="true" />
@@ -275,7 +312,9 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
                     {t('radar.independentDesc', {
                       period: analysis.periodPhrase,
                       target:
-                        scope === 'portfolio' ? t('radar.targetPortfolio') : t('radar.targetAsset'),
+                        scope === 'portfolio'
+                          ? t('radar.targetPortfolio')
+                          : t('radar.targetAsset'),
                     })}
                   </p>
                 </div>
@@ -309,7 +348,7 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
                         <YAxis
                           type="category"
                           dataKey="shortName"
-                          width={106}
+                          width={110}
                           tick={{ fill: '#E2E8F0', fontSize: 12 }}
                           axisLine={false}
                           tickLine={false}
@@ -375,14 +414,16 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
                     type="button"
                     aria-expanded={showMutedThemes}
                     onClick={() => setShowMutedThemes((v) => !v)}
-                    className="flex w-full items-center justify-between rounded-lg border border-line bg-card/70 px-3 py-2 text-xs text-slate-400 transition-colors hover:border-slate-600 hover:text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+                    className="flex w-full items-center justify-between rounded-lg border border-line bg-card/70 px-3 py-2 text-xs text-slate-400 transition-colors hover:border-slate-600 hover:text-slate-200"
                   >
                     <span>
                       {showMutedThemes
                         ? t('radar.collapseMuted', { count: mutedThemes.length })
                         : t('radar.expandMuted', {
                             count: mutedThemes.length,
-                            names: mutedThemes.map((tItem) => tItem.shortName).join(mutedSeparator),
+                            names: mutedThemes
+                              .map((tItem) => tItem.shortName)
+                              .join(mutedSeparator),
                           })}
                     </span>
                     {showMutedThemes ? (
@@ -395,10 +436,15 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
               )}
             </div>
 
-            {/* 右侧：点击柱条后展开的白话解读面板 + 快捷切换列表 */}
-            <div className="flex flex-col gap-2.5">
+            {/* 右侧：展开说明 + 自我重叠剔除与剩余参照成分明细 */}
+            <div className="flex min-w-0 flex-col gap-2.5">
               {activeTheme ? (
-                <div className={`rounded-lg border p-4 ${getTendencyCardStyle(activeTheme.tendency, palette)}`}>
+                <div
+                  className={`rounded-lg border p-4 ${getTendencyCardStyle(
+                    activeTheme.tendency,
+                    palette,
+                  )}`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-white">
                       {activeTheme.themeName}
@@ -412,11 +458,46 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
                       {activeTheme.headlineLabel}
                     </span>
                   </div>
+
+                  {activeTheme.windowReversed && (
+                    <div className="mt-2 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-200">
+                      <AlertTriangle size={11} />
+                      {t('radar.windowReversedBadge')}
+                    </div>
+                  )}
+
+                  {activeTheme.pausedDueToOverlap && (
+                    <div className="mt-2 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-200">
+                      <AlertTriangle size={11} />
+                      {t('radar.pausedOverlapBadge')}
+                    </div>
+                  )}
+
                   <p className="mt-2.5 text-xs leading-relaxed text-slate-200">
                     {activeTheme.plainDescription}
                   </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-2.5 text-[11px] text-slate-400">
-                    <span className="text-slate-500">{t('radar.repStocks')}</span>
+
+                  {activeTheme.excludedOverlapNames.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-amber-200/90">
+                      <span>{t('radar.excludedSelfLabel')}</span>
+                      {activeTheme.excludedOverlapNames.map((name) => (
+                        <span
+                          key={name}
+                          className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 line-through"
+                        >
+                          {name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-2.5 text-[11px] text-slate-400">
+                    <span className="text-slate-500">
+                      {t('radar.repStocks', {
+                        remaining: activeTheme.remainingCount,
+                        total: activeTheme.totalCount,
+                      })}
+                    </span>
                     {activeTheme.representativeNames.map((name) => (
                       <span
                         key={name}
@@ -442,13 +523,18 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
                       type="button"
                       aria-pressed={isSel}
                       onClick={() => setSelectedThemeId(tItem.themeId)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors ${
                         isSel
                           ? 'border-sky-500/50 bg-sky-500/10 text-slate-100'
                           : 'border-line bg-base text-slate-300 hover:border-slate-600'
                       }`}
                     >
-                      <span className="font-medium">{tItem.themeName}</span>
+                      <span className="font-medium">
+                        {tItem.themeName}{' '}
+                        <span className="text-[10px] text-slate-400">
+                          ({tItem.remainingCount}/{tItem.totalCount})
+                        </span>
+                      </span>
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${getTendencyBadgeStyle(
                           tItem.tendency,
@@ -470,13 +556,18 @@ export default function ThemeExposureRadar({ assets, amounts, analysis }: Props)
                         type="button"
                         aria-pressed={isSel}
                         onClick={() => setSelectedThemeId(tItem.themeId)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs opacity-70 transition-colors hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs opacity-75 transition-colors hover:opacity-100 ${
                           isSel
                             ? 'border-slate-500 bg-slate-800/80 text-slate-200'
                             : 'border-line bg-base/60 text-slate-400 hover:border-slate-600'
                         }`}
                       >
-                        <span>{tItem.themeName}</span>
+                        <span>
+                          {tItem.themeName}{' '}
+                          <span className="text-[10px] text-slate-500">
+                            ({tItem.remainingCount}/{tItem.totalCount})
+                          </span>
+                        </span>
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] ${getTendencyBadgeStyle(
                             tItem.tendency,

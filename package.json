@@ -6,10 +6,18 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:factors": "node scripts/build_factors.ts",
-    "build:factors:live": "node scripts/build_factors.ts --live",
+    "build:master": "node scripts/build_security_master.ts",
+    "build:factors": "node scripts/build_factors.ts --demo",
+    "build:factors:demo": "node scripts/build_factors.ts --demo",
+    "build:factors:real": "node scripts/sync_market_data.ts --force-full",
+    "build:knowledge": "node scripts/build_economic_knowledge.ts",
+    "sync:market": "node scripts/sync_market_data.ts",
+    "sync:status": "node scripts/check_data_status.ts",
+    "stock:add": "node scripts/add_stock.ts",
+    "data:csv": "node scripts/csv_cli.ts",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "node --import ./scripts/register_ts_aliases.mjs scripts/verify_revamp.ts && node --import ./scripts/register_ts_aliases.mjs scripts/verify_data_architecture.ts",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
