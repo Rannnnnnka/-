@@ -3,6 +3,38 @@
     "pageTitle": "持仓 X 光机 · 从行业分布到共同风险",
     "listSeparator": "、"
   },
+  "studio": {
+    "presentHint": "演示时隐藏金额，使用方向键翻页，按 Esc 退出",
+    "brand": "持仓 X 光机",
+    "language": "EN",
+    "overview": "总览",
+    "risk": "风险贡献",
+    "scenario": "情景",
+    "network": "经济关系",
+    "history": "历史联动",
+    "trade": "调仓",
+    "present": "演示",
+    "prev": "上一页",
+    "next": "下一页",
+    "exit": "退出演示",
+    "done": "完成",
+    "allocation": "持仓构成",
+    "explore": "点选圆环，查看每项持仓的风险贡献",
+    "private": "已隐藏金额",
+    "total": "组合总市值",
+    "positions": "持仓数量",
+    "effective": "等效持仓数",
+    "cover": "行情覆盖率",
+    "riskLink": "查看风险贡献",
+    "lead": "{id} 的风险贡献",
+    "weight": "资金权重 {pct}%",
+    "current": "当前组合",
+    "pressure": "可能承压的仓位",
+    "basis": "观察期 · {time}",
+    "method": "计算说明",
+    "hide": "隐藏金额",
+    "show": "显示金额"
+  },
   "risk": {
     "heading": "风险贡献度",
     "window": "{n} 周",
@@ -59,11 +91,11 @@
   },
   "dataBanner": {
     "demoBadge": "模拟数据，仅用于演示",
-    "demoBody": "当前历史联动模块正在使用模拟演示行情。模拟行情不能用于独立验证业务假设，点击右侧可切回真实历史行情。",
+    "demoBody": "模拟行情仅供演示",
     "switchToReal": "切回真实历史行情",
     "realBadge": "历史行情",
-    "realBody": "{source} · {range} · 快照 {updatedAt}",
-    "staleBadge": "快照已超过 14 天",
+    "realBody": "{source} · {range}",
+    "staleBadge": "快照已过期 · {updatedAt}",
     "staleHint": "本地真实缓存距今已超过 14 天；开发环境下可拉取最新单股行情或重新执行离线更新脚本。",
     "retryFetch": "重试拉取缺失行情",
     "retrying": "拉取中...",
@@ -153,8 +185,8 @@
     "histNote": "业务传导判断与过去一段时间的价格表现可以不一致：下方分别呈现两边的依据与样本局限，互不强行覆盖。"
   },
   "comparison": {
-    "leftTitle": "表面分布 vs 这些公司靠什么赚钱",
-    "leftSubtitle": "传统行业与市场标签只说明公司卖什么产品；右侧矩阵展开分部收入来源、关键驱动与未知项",
+    "leftTitle": "行业与市场分布",
+    "leftSubtitle": "切换视角，了解企业收入来自哪里。",
     "tabDistribution": "行业与市场占比",
     "tabDrivers": "这些公司靠什么赚钱（驱动矩阵）",
     "emptyHoldings": "请先添加正权重持仓",
@@ -168,8 +200,8 @@
     "colMainSegments": "核心业务分部（标注口径与期间）",
     "basisRevenue": "营收口径",
     "basisProfit": "利润口径（不混入营收加总）",
-    "rightTitle": "经济传导与共同驱动图谱",
-    "rightSubtitle": "支持切换「公司关系」与「共同驱动」视角；多条并存关系显示数量徽标，点击或轻触连线/卡片查看完整证据与反例",
+    "rightTitle": "企业关系图",
+    "rightSubtitle": "选择节点或连线，查看业务关系与证据。",
     "graphViewRelations": "公司经济关系",
     "graphViewDrivers": "共同驱动视角"
   },
@@ -232,10 +264,10 @@
     "scenarioCardTitle": "当前所选情景下的传导判断：{scenario}"
   },
   "xray": {
-    "title": "历史行情联动透视（独立市场证据）",
+    "title": "收益联动",
     "badge": "独立于业务假设的价格检验",
     "crossMarketBadge": "按周对齐 · 每对资产独立取共同有效单周（{markets}）",
-    "subtitle": "同时提供「实际持有时的联动（含大盘共同涨跌）」与「扣除各自本地大盘波动后的额外联动」。相关系数直接以区间 [-1, +1] 报告，不换算为“同涨同跌时间占比”或“对冲损失比例”。",
+    "subtitle": "比较原始收益与扣除本地大盘影响后的联动，数值越接近 1，同向关系越强。",
     "corrModeRaw": "实际持有时的联动",
     "corrModeResidual": "扣除各自大盘后的联动",
     "corrModeAria": "历史联动计算口径切换",
@@ -271,9 +303,9 @@
     "subperiodInsufficient": "当前完整覆盖整个时间窗口的持仓共同有效周不足 8 周，暂停组合级区间回撤模拟。"
   },
   "radar": {
-    "title": "历史主题风格检验（已剔除自我重叠成分）",
+    "title": "主题敏感度",
     "badge": "独立参照篮子 · {window}",
-    "subtitle": "检验持仓扣除本地大盘后的波动与四大主题参照篮子的历史关联。为防止“用英伟达检验含英伟达的篮子”放大机械联动，系统已自动剔除被测股票/组合自身的重叠成分；四个主题的敏感方向不能相加为 100% 总仓位。",
+    "subtitle": "从每个主题中剔除组合内的标的，再观察它们与持仓的联动。各主题不能相加。",
     "scopeAria": "主题检验范围",
     "scopePortfolio": "整体持仓组合（固定覆盖 {pct}%）",
     "scopeAsset": "单只持仓股",
@@ -303,8 +335,8 @@
     "fallbackDetailHint": "点击左侧柱条或下方卡片，查看该主题的独立参照成分与解释。"
   },
   "scenarios": {
-    "title": "分情景传导路径明细表",
-    "subtitle": "先在单只标的内整理传导路径，再按持仓权重汇总。存在相反路径且缺少定量依据判断净方向时归入「尚无法判断」并展开双方原因；不同情景不可跨情景相加。",
+    "title": "情景如何影响每只持仓",
+    "subtitle": "查看影响途径与证据。方向冲突且缺少量化依据时，保留为未知。",
     "colHolding": "持仓标的 / 权重",
     "colBucket": "情景归类",
     "colChannel": "最先反映渠道",
@@ -313,8 +345,8 @@
     "colRationale": "具体传导依据与反例边界"
   },
   "simulator": {
-    "title": "模拟调仓对比（先预览，不污染原持仓，支持撤销）",
-    "subtitle": "回答「我再买或换入一家公司，会减小还是加大这项风险？」—— 在相同情景、期限、行情日期与本位币下对比调整前后各项指标。",
+    "title": "调仓前后",
+    "subtitle": "用同一情景和时间窗口对比两种组合。应用前不会改变持仓。",
     "modeLabel": "资金调整方式",
     "modeRebalance": "固定总本金换仓（卖出部分旧仓买入新标的）",
     "modeAddCash": "追加外部新资金买入（总本金变大）",

@@ -1,3 +1,287 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --gutter: max(5vw, (100vw - 1180px) / 2);
+  --nav: 64px;
+  --ease: cubic-bezier(.2,.76,.22,1);
+  --paper:#f5f5f7;
+  --ink:#19191e;
+  --accent:#2997ff;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  scroll-behavior:smooth;
+  scroll-padding-top:var(--nav);
+}
+body,.studio {background:#08080a}
+.studio {overflow:clip;color:#f5f5f7}
+button, a, select {touch-action:manipulation}
+button,a {transition:color .22s,background-color .22s,transform .28s var(--ease),opacity .22s}
+button:disabled {opacity:.35;cursor:default}
+button:active:not(:disabled) {transform:scale(.975)}
+:focus-visible {outline:3px solid #4aa6fa;outline-offset:3px}
+.studio-nav {position:sticky;top:0;z-index:40;background:rgba(6,6,9,.79);backdrop-filter:saturate(170%) blur(30px);border-bottom:1px solid #ffffff14}
+.studio-nav>div,.nav-tools,.studio-nav nav,.studio-nav h1 a,.nav-tools button,.hero-actions,.hero-actions>*,.quote-rail,.quote-caption,.quote-switch,.editor-title,.editor-title button,.scenario-controls,.risk-top,.period,.weekly,.risk-key,.hero-context,.hero h2 {display:flex;align-items:center}
+.studio-nav>div {margin:0 var(--gutter);justify-content:space-between;min-height:var(--nav);gap:20px}
+.studio-nav h1 a {white-space:nowrap;gap:9px;font-size:19px;font-weight:620;letter-spacing:-.045em}
+.studio-nav nav {gap:clamp(14px,2.3vw,35px);font-size:13px;color:#b8b8c0}
+.studio-nav nav a {white-space:nowrap;padding:11px 0;position:relative}
+.studio-nav nav a[aria-current],.studio-nav nav a:hover {color:white}
+.studio-nav nav a[aria-current]::after {content:"";position:absolute;bottom:1px;left:25%;right:25%;height:2px;border-radius:3px;background:white;animation:appear .3s}
+.nav-tools {font-size:13px;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nav-tools button {padding:9px;justify-content:center;border-radius:30px}
+.nav-tools button:hover {background:#ffffff18}
+.nav-tools .play {border:1px solid #ffffff38;gap:6px;padding:6px 14px;margin-left:8px}
+.intro-stage {background:radial-gradient(ellipse 46% 60% at 76% 55%,#24245591,transparent),radial-gradient(ellipse 39% 68% at 61% 44%,#09224680,transparent),linear-gradient(130deg,#050507 35%,#090b14 80%,#080811);padding:0 var(--gutter)}
+.hero {display:grid;grid-template-columns:40% 60%;align-items:center;min-height:clamp(512px,67svh,780px);padding:42px 0}
+.hero-copy {min-width:0;z-index:1}
+.hero-context {gap:10px;font-size:14px;color:#c6d5ff;font-weight:500;margin-bottom:36px}
+.status-light {background:#a0cfff;box-shadow:0 0 12px 2px #369fff91;width:7px;height:7px;border-radius:50%}
+.hero h2 {color:#ababba;font-size:17px;gap:10px;font-weight:500}
+.hero h2 button {padding:5px}
+.hero-number,.present-name {font-weight:610;letter-spacing:-.063em;line-height:1.16;margin:6px 0 32px;color:#fff;overflow-wrap:anywhere}
+.present-name {font-size:clamp(40px,5vw,74px);letter-spacing:-.04em;text-wrap:balance}
+.hero dl {display:flex;gap:clamp(18px,3vw,54px)}
+.hero dt {color:#a7a7b1;font-size:13px}
+.hero dd {font-size:clamp(21px,2.15vw,32px);font-weight:530;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
+.hero-actions {margin-top:42px;gap:25px;font-size:15px}
+.hero-actions>* {gap:8px}
+.hero-actions button,.editor-title button {background:#0075ed;color:white;border-radius:40px;padding:13px 22px;font-weight:500}
+.hero-actions button:hover,.editor-title button:hover {background:#1585f9;transform:scale(1.025)}
+.hero-actions a {color:#70b8ff}
+.hero-actions a:hover {color:white}
+.lens {position:relative;min-width:0;width:106%;margin-left:-2%;text-align:center}
+.lens-art {display:block;width:100%;overflow:visible;filter:drop-shadow(0 21px 20px #0007)}
+.lens-slice {transition:transform .52s var(--ease),opacity .32s;cursor:pointer}
+.lens-label {cursor:pointer;letter-spacing:-.01em}
+.lens-label:hover text {fill:#fff}
+.lens figcaption {font-size:13px;min-height:25px;color:#acafc2;display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.lens figcaption b {color:#fff}
+.lens-options {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 15px}
+.lens-options button {font-size:12px;padding:5px 8px;border-radius:20px;background:#ffffff10}
+.lens-options button[aria-pressed=true] {background:#ffffff30}
+.lens-options i,.scenario-display i,.risk-key span:before {display:inline-block;vertical-align:middle;width:8px;height:8px;border-radius:50%;margin-right:6px}
+@media(min-width:761px) {
+  .lens-options.compact:not(:focus-within) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+.quote-rail {border-top:1px solid #ffffff1e;min-height:84px;padding:16px 0;gap:20px;justify-content:space-between;flex-wrap:wrap}
+.quote-switch,.period {padding:4px;border-radius:100px;background:#ffffff14;flex-shrink:0}
+.quote-switch button,.period button {border-radius:100px;padding:6px 16px;color:#bbbbc4;font-size:13px;white-space:nowrap}
+.quote-switch button[aria-pressed=true]{background:#ffffff29;color:white}
+.quote-caption {gap:7px 15px;color:#a5a6b1;font-size:12px;flex-wrap:wrap}
+.quote-caption button {display:inline-flex;gap:6px;align-items:center;color:#8dcaff}
+.stale {color:#f0c489}
+main>section, .chapter-heading {scroll-margin-top:0!important}
+#risk {background:var(--paper);color:var(--ink);padding:clamp(52px,7vw,100px) var(--gutter)}
+.risk-top,.scenario-controls,.editor-title,.weekly {justify-content:space-between;gap:16px;flex-wrap:wrap}
+.risk-top h2,.scenario-controls h2,.chapter-heading h2,.editor-title h2 {font-size:clamp(32px,4vw,58px);font-weight:650;line-height:1.12;letter-spacing:-.045em;text-wrap:balance}
+.period {background:#e6e6eb}
+.period button {color:#515158;padding:8px 19px;font-size:14px}
+.period button[aria-pressed=true] {color:#151518;background:white;box-shadow:0 2px 6px #0001}
+.risk-meta {font-size:14px;color:#64646b;margin:15px 0 38px}
+.risk-meta span {color:#915007;margin-left:14px}
+.risk-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.12fr);border-radius:32px;overflow:hidden;background:#fff;box-shadow:0 12px 45px #192e5c08}
+.risk-focus {padding:clamp(22px,3vw,48px);background:radial-gradient(ellipse at 8% 95%,#c4daff,transparent 63%),radial-gradient(ellipse at 90% 95%,#e1d7ff,transparent 61%),linear-gradient(120deg,#eef6ff,#f6f2ff);display:flex;flex-direction:column;justify-content:space-between;gap:40px;overflow-wrap:anywhere}
+.risk-focus h3 {font-size:clamp(17px,1.5vw,22px);font-weight:600;letter-spacing:-.02em}
+.risk-focus strong {display:block;font-size:clamp(40px,4.4vw,66px);font-weight:620;letter-spacing:-.06em;line-height:1.2;margin:14px 0 20px;background:linear-gradient(115deg,#0066db,#7941dc);background-clip:text;color:transparent}
+.risk-focus p,.weekly {font-size:15px;color:#505162;line-height:1.8}
+.weekly {border-top:1px solid #26264b25;padding-top:16px;gap:3px}
+.weekly b {color:#222337;font-size:22px;letter-spacing:-.04em}
+.risk-plot {padding:28px clamp(12px,2.6vw,40px);align-self:center}
+.risk-key {justify-content:flex-end;gap:20px;font-size:13px;color:#595963;margin:0 10px 12px}
+.risk-key span:before {content:'';background:#bcc1ce}
+.risk-key span+span:before {background:#496afc}
+.risk-plot button {width:100%;display:grid;grid-template-columns:23% minmax(0,1fr) 17%;gap:12px;align-items:center;padding:13px 15px;text-align:left;border-radius:14px}
+.risk-plot button:hover {background:#f6f7fa}
+.risk-plot button[aria-pressed=true] {background:#f1f5ff}
+.risk-plot button:focus-visible {outline-offset:-2px}
+.plot-name,.plot-values {font-size:15px;overflow-wrap:anywhere;line-height:1.45}
+.plot-name small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#62626c}
+.plot-values {text-align:right;font-variant-numeric:tabular-nums;color:#696974;font-size:13px}
+.plot-values b {display:block;color:#25252d;font-size:15px}
+.scale {height:9px;position:relative;background:#eff0f5;border-radius:8px}
+.scale+.scale {margin-top:8px}
+.scale div {position:absolute;top:0;bottom:0;border-radius:8px;transition:width .72s var(--ease),left .72s var(--ease)}
+.scale .funds {background:#b8bfcd}
+.scale .share {background:linear-gradient(90deg,#1679ff,#7950ee)}
+.scale .offset {background:#9534ae}
+.scale i {position:absolute;height:15px;width:1px;background:#777;top:-3px}
+#risk details,.offset-note,.risk-empty {margin-top:20px;color:#535361;font-size:14px;line-height:1.7}
+#risk summary {cursor:pointer;color:#0064ca;width:fit-content}
+#risk details p {margin-top:10px;max-width:76ch}
+#scenario {padding:clamp(56px,7vw,110px) var(--gutter);margin:0;border-radius:0;border:none;background:radial-gradient(ellipse at 26% 47%,#181925,transparent 55%),#070709}
+.scenario-controls>div {min-width:0;max-width:100%}
+.scenario-controls select {border-radius:32px;font-size:14px;padding:12px 20px;color:#f2f2f5;background:#202026;border-color:#ffffff1f}
+.scenario-display {display:grid;align-items:center;grid-template-columns:42% minmax(0,1fr);gap:6%;margin:55px auto 35px}
+.scenario-orbit {position:relative;width:min(100%,355px);margin:auto;text-align:center}
+.scenario-orbit div {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scenario-orbit strong {font-size:clamp(36px,4.4vw,62px);letter-spacing:-.06em;line-height:1.25;font-weight:600}
+.scenario-orbit span,.scenario-display p {font-size:15px;color:#aaaab5}
+.scenario-display h3 {font-size:clamp(23px,2.6vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1.23;margin:10px 0 15px}
+.scenario-display ul {display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin:29px 0;font-size:14px;color:#d6d6dd}
+.scenario-display li {display:flex;align-items:center;gap:4px;padding:9px 0;border-bottom:1px solid #ffffff21}
+.scenario-display li strong {margin-left:auto;font-variant-numeric:tabular-nums}
+.scenario-display i {flex-shrink:0}
+#scenario summary {padding:13px 0;font-size:15px}
+#scenario details {border-color:#ffffff24}
+
+/* Keep the analytical tools dense enough for comparison, with consistent controls. */
+.chapter-heading {padding:80px var(--gutter) 32px}
+main>section:not(#risk,#scenario) {margin:0 var(--gutter) 26px}
+main>section.bg-card:not(#scenario),#network-panels>div {background:#17171b;border-color:#ffffff0e;border-radius:28px}
+main>section.bg-card.p-5:not(#scenario),#network-panels>div.p-5,#holdings-editor {padding:clamp(20px,2.5vw,36px)}
+#network-panels {gap:22px}
+#network-panels>div:not(.p-5)>div:first-child {padding:30px 28px 0}
+#network-panels>div:not(.p-5)>div:nth-child(2) {padding:0 8px 12px}
+main section .bg-base {background-color:#0e0e12}
+main section .bg-card {background-color:#1e1e24}
+main section .border-line {border-color:#ffffff17}
+main section .text-slate-500 {color:#a0a0ad}
+main section .text-slate-400 {color:#afafbb}
+main section .text-xs {font-size:13px;line-height:1.58}
+main section :is(.text-\[10px\],.text-\[11px\]) {font-size:12px;line-height:1.5}
+main section h2.text-base {font-size:clamp(19px,1.7vw,25px);letter-spacing:-.025em;line-height:1.4}
+main section .rounded-lg {border-radius:13px}
+main section .rounded-xl {border-radius:18px}
+main section div.inline-flex.overflow-hidden {border-radius:24px;padding:3px}
+main section div.inline-flex.overflow-hidden button {border-radius:23px}
+main section input,main section select {color-scheme:dark}
+main section button:enabled:hover {filter:brightness(1.16)}
+main section .font-mono {font-family:inherit;font-variant-numeric:tabular-nums}
+#holdings-editor {margin-block:28px}
+.editor-title {margin-bottom:30px}
+.editor-title h2 {font-size:30px}
+.editor-title button {gap:7px;font-size:14px;padding:9px 18px}
+.studio footer {background:#0a0a0c}
+.studio footer p {color:#94949f;padding:12px 0;margin:0 var(--gutter)}
+.studio:not([data-slide="-1"]) main>:not(#overview,#risk,#scenario),
+.studio:not([data-slide="-1"]) :is(footer,#scenario details,.quote-switch,.quote-caption button),
+.studio[data-slide="0"] :is(#risk,#scenario),
+.studio[data-slide="1"] :is(#overview,#scenario),
+.studio[data-slide="2"] :is(#overview,#risk) {display:none}
+.studio[data-slide="0"] .hero {min-height:calc(100svh - var(--nav) - 90px)}
+.studio[data-slide="1"] #risk,.studio[data-slide="2"] #scenario {min-height:calc(100svh - var(--nav));padding-block:clamp(35px,6svh,90px)}
+.studio[data-slide="1"] .risk-plot button {padding-block:9px}
+.studio[data-slide="1"] .risk-meta {margin-bottom:22px}
+.studio[data-slide="2"] .scenario-display {margin-top:8svh}
+@media(max-width:1040px) {
+  :root {--gutter:4vw}
+  .studio-nav>div {gap:12px}
+  .studio-nav nav {gap:15px;font-size:12px}
+  .hero dl {gap:20px}
+  .hero-actions {gap:15px;font-size:14px}
+  .hero-actions button {padding:12px 16px}
+  .hero-context {margin-bottom:26px}
+  .hero dt {font-size:12px}
+  .risk-plot button {padding:11px;gap:9px}
+  .quote-rail {gap:12px}
+  .scenario-display {grid-template-columns:36% minmax(0,1fr)}
+}
+@media(max-width:920px){
+  .studio[data-slide="-1"] {--nav:96px}
+  html:has(.studio[data-slide="-1"]) {scroll-padding-top:96px}
+  .studio-nav>div {flex-wrap:wrap;gap:0;align-content:center}
+  .studio-nav nav {order:3;width:100%;justify-content:space-between;overflow:auto;scrollbar-width:none;gap:20px}
+  .studio-nav nav a {font-size:13px}
+  .risk-layout {grid-template-columns:1fr}
+  .risk-focus {flex-direction:row;align-items:flex-end;gap:16px}
+  .risk-focus strong {margin:6px 0}
+  .weekly {border:none;flex-direction:column;align-items:flex-end;white-space:nowrap}
+  .scenario-display ul {gap:8px 17px}
+  .scenario-display li {flex-wrap:wrap}
+}
+@media(max-width:760px){
+  :root {--gutter:5.3vw}
+  .studio-nav h1 a {font-size:16px;gap:6px}
+  .studio-nav svg[width="33"] {width:25px}
+  .nav-tools {gap:0}
+  .nav-tools button {padding:7px}
+  .nav-tools .play {padding:6px 11px;margin-left:3px}
+  .hero {grid-template-columns:100%;padding:38px 0 20px;gap:18px;text-align:center}
+  .hero-context,.hero h2,.hero dl,.hero-actions,.quote-rail,.quote-caption {justify-content:center}
+  .hero-context {font-size:13px;margin-bottom:18px}
+  .hero h2 {font-size:14px;gap:4px}
+  .hero-number {font-size:clamp(35px,12vw,68px)!important;margin:1px auto 21px}
+  .hero dl {gap:clamp(24px,8vw,54px)}
+  .hero-actions {margin-top:22px;gap:22px}
+  .hero-actions button {padding:10px 18px}
+  .lens {width:100%;margin:0;max-width:510px;justify-self:center}
+  .lens-art {width:125%;margin:-4% -12.5% -6%}
+  .lens-label {display:none}
+  .lens-options {margin:0 0 12px;gap:5px}
+  .lens-options button {font-size:11px}
+  .lens figcaption {gap:4px 9px;font-size:12px}
+  .quote-caption {font-size:11px;gap:6px;text-align:center}
+  .quote-switch button {padding:5px 14px;font-size:12px}
+  .risk-meta {font-size:12px;margin:12px 0 23px}
+  .risk-meta span {margin-left:0;display:block}
+  .period button {padding:6px 12px;font-size:12px}
+  .risk-layout {border-radius:24px}
+  .risk-focus {padding:23px 19px}
+  .risk-focus h3 {font-size:16px}
+  .risk-focus p,.weekly {font-size:12px}
+  .risk-plot {padding:18px 8px}
+  .plot-values,.plot-values b,.plot-name {font-size:12px}
+  .plot-name small {font-size:11px}
+  .risk-plot button {grid-template-columns:minmax(0,30%) minmax(0,1fr) 22%;gap:7px}
+  .risk-key {font-size:12px}
+  .scenario-display {grid-template-columns:1fr;gap:28px;margin:25px 0 16px}
+  .scenario-orbit {width:min(75%,260px)}
+  .scenario-display p,.scenario-orbit span,.scenario-display ul {font-size:13px}
+  .scenario-controls>div,.scenario-controls select {width:100%}
+  .scenario-controls select {padding:10px 12px;font-size:13px}
+  .chapter-heading {padding:52px var(--gutter) 24px}
+  main>section.bg-card:not(#scenario),#network-panels>div {border-radius:20px}
+  #network-panels>div:not(.p-5)>div:first-child {padding:20px 16px 0}
+  main>section.bg-card.p-5:not(#scenario),#network-panels>div.p-5,#holdings-editor {padding:15px}
+  main section div.inline-flex.overflow-hidden {max-width:100%;flex-wrap:wrap;border-radius:16px}
+  main section input,main section select {font-size:16px}
+  main>section {min-width:0;overflow-wrap:anywhere}
+  .studio[data-slide="0"] .hero {padding-top:22px}
+}
+@media(max-width:460px) {
+  .studio-nav h1 a {font-size:15px}
+  .nav-tools button {padding:6px}
+  .nav-tools .play {font-size:12px}
+  .risk-top h2 {font-size:28px}
+  .risk-top {gap:10px}
+  .risk-focus {gap:6px}
+  .risk-focus strong {font-size:35px}
+  .hero dl {gap:20px}
+  .hero dt {font-size:11px}
+}
+@media(max-width:380px){
+  .studio-nav h1 a svg {display:none}
+  .studio-nav h1 a {font-size:14px}
+  .nav-tools .play {padding:5px 8px}
+  .nav-tools .play svg {display:none}
+  .hero-actions {gap:14px;font-size:13px}
+  .hero-actions button {padding:9px 14px}
+}
+@keyframes appear {from {opacity:0;transform:translateY(18px)} to {opacity:1;transform:none}}
+@keyframes settle {from {opacity:0;transform:translateY(42px) rotate(-16deg) scale(.84)} to {opacity:1;transform:none}}
+@keyframes expand {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+@keyframes light {from {opacity:.06} to {opacity:1}}
+@media(prefers-reduced-motion:no-preference) {
+  .hero-copy>*,.quote-rail,.lens figcaption,.risk-focus>div:first-child,.scenario-display,main>section.arrived,.chapter-heading.arrived {animation:appear .79s var(--ease) backwards}
+  .hero-copy>:nth-child(2) {animation-delay:.08s}
+  .hero-copy>:nth-child(3) {animation-delay:.14s}
+  .hero-copy>:nth-child(4) {animation-delay:.22s}
+  .hero-copy>:nth-child(5) {animation-delay:.28s}
+  .lens-art {transform:perspective(1200px) rotateY(var(--yaw,0deg)) rotateX(var(--pitch,0deg));transition:transform .68s var(--ease);animation:settle 1.35s var(--ease) backwards;transform-origin:50% 50%}
+  .lens-label {transition:opacity .3s}
+  .lens-label,.lens figcaption {animation:light .65s .7s backwards}
+  .quote-rail {animation-delay:.45s}
+  #risk.arrived .scale div {animation:expand .95s .16s var(--ease) backwards}
+  #scenario.arrived .scenario-orbit path {animation:light .6s backwards}
+  details[open]>:not(summary) {animation:appear .42s var(--ease)}
+  @supports(animation-timeline:view()) {
+    .studio[data-slide="-1"] .lens {animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+    @keyframes drift {to {transform:translateY(35px) scale(.94);opacity:.35}}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

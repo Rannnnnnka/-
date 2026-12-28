@@ -3,6 +3,38 @@
     "pageTitle": "Portfolio X-Ray · From Sector Labels to Shared Risks",
     "listSeparator": ", "
   },
+  "studio": {
+    "presentHint": "Hide amounts, navigate with arrow keys and exit with Esc",
+    "brand": "Portfolio X-Ray",
+    "language": "中",
+    "overview": "Overview",
+    "risk": "Risk",
+    "scenario": "Scenarios",
+    "network": "Connections",
+    "history": "History",
+    "trade": "Rebalance",
+    "present": "Present",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "exit": "Exit presentation",
+    "done": "Done",
+    "allocation": "Portfolio allocation",
+    "explore": "Select a segment to explore its risk share",
+    "private": "Values hidden",
+    "total": "Portfolio value",
+    "positions": "Holdings",
+    "effective": "Effective holdings",
+    "cover": "Price coverage",
+    "riskLink": "Explore risk",
+    "lead": "Risk share of {id}",
+    "weight": "Capital weight {pct}%",
+    "current": "Current portfolio",
+    "pressure": "Potentially exposed",
+    "basis": "Horizon · {time}",
+    "method": "How it works",
+    "hide": "Hide value",
+    "show": "Show value"
+  },
   "risk": {
     "heading": "Risk contribution",
     "window": "{n} weeks",
@@ -59,11 +91,11 @@
   },
   "dataBanner": {
     "demoBadge": "Simulated Data — For Demonstration Only",
-    "demoBody": "The historical co-movement section is currently using synthetic demonstration prices. Simulated series cannot independently validate business assumptions — switch back to real historical data on the right.",
+    "demoBody": "Synthetic prices for demonstration only",
     "switchToReal": "Switch to Real Market Data",
     "realBadge": "Historical prices",
-    "realBody": "{source} · {range} · Snapshot {updatedAt}",
-    "staleBadge": "Snapshot over 14 days old",
+    "realBody": "{source} · {range}",
+    "staleBadge": "Stale snapshot · {updatedAt}",
     "staleHint": "Local real market cache is over 14 days old; refresh offline factor data or retry live single-ticker fetch in dev.",
     "retryFetch": "Retry Missing Quotes",
     "retrying": "Fetching...",
@@ -153,8 +185,8 @@
     "histNote": "Business transmission logic and past price action can disagree — inspect both side by side along with sample limitations."
   },
   "comparison": {
-    "leftTitle": "Apparent Distribution vs How They Make Money",
-    "leftSubtitle": "Sector labels describe products; switch to the Driver Matrix to inspect revenue segments, accounting basis, and unknowns",
+    "leftTitle": "Industries and markets",
+    "leftSubtitle": "Switch views to explore where revenue comes from.",
     "tabDistribution": "Sector & Market Mix",
     "tabDrivers": "How They Make Money (Driver Matrix)",
     "emptyHoldings": "Add positive-weight holdings first",
@@ -168,8 +200,8 @@
     "colMainSegments": "Business Segments (Basis & Period)",
     "basisRevenue": "Revenue Basis",
     "basisProfit": "Profit Basis (Excluded from Revenue Sums)",
-    "rightTitle": "Economic Transmission & Shared Driver Graph",
-    "rightSubtitle": "Toggle Company Relations vs Shared Drivers; multi-relation pairs show count badges — click or tap edges/pills to inspect evidence & counterexamples",
+    "rightTitle": "Company connections",
+    "rightSubtitle": "Select a node or link to explore the evidence.",
     "graphViewRelations": "Company Relations",
     "graphViewDrivers": "Shared Drivers"
   },
@@ -232,10 +264,10 @@
     "scenarioCardTitle": "Transmission Assessment Under Active Scenario: {scenario}"
   },
   "xray": {
-    "title": "Historical Co-Movement Check (Independent Market Evidence)",
+    "title": "Return patterns",
     "badge": "Independent Price Check",
     "crossMarketBadge": "Weekly Aligned · Independent Common Single-Week Pairs ({markets})",
-    "subtitle": "Compare Raw Holding Co-Movement (includes broad market swings) with Market-Adjusted Co-Movement (strips local index moves to find extra links). Coefficients are reported directly in [-1, +1] — never overstated as \"% of time moving together\" or \"% loss hedged\".",
+    "subtitle": "Compare returns with and without broad market moves. Values closer to 1 indicate stronger co-movement.",
     "corrModeRaw": "Raw Holding Co-Movement",
     "corrModeResidual": "Market-Adjusted Co-Movement",
     "corrModeAria": "Historical correlation mode toggle",
@@ -271,9 +303,9 @@
     "subperiodInsufficient": "Fewer than 8 common valid single weeks across the full covered cohort — portfolio drawdown replay paused."
   },
   "radar": {
-    "title": "Historical Theme Check (Self-Overlap Removed)",
+    "title": "Theme sensitivity",
     "badge": "Leave-Out Baskets · {window}",
-    "subtitle": "Tests whether holdings track four reference theme baskets after removing local broad market swings. Overlapping tickers are automatically stripped from each basket so a stock never tests against itself; theme tilts do not sum to 100%.",
+    "subtitle": "Each comparison excludes your holdings from the reference group. Theme sensitivities cannot be added together.",
     "scopeAria": "Theme verification scope",
     "scopePortfolio": "Whole Portfolio (Fixed Cohort {pct}%)",
     "scopeAsset": "Single Holding",
@@ -303,8 +335,8 @@
     "fallbackDetailHint": "Click a bar on the left or a theme card below to inspect independent basket constituents."
   },
   "scenarios": {
-    "title": "Per-Holding Scenario Transmission Breakdown",
-    "subtitle": "Evaluates concrete channels inside each company before aggregating weights. Conflicting unquantified paths are classified as Insufficient Basis with both sides shown; never sum across scenarios.",
+    "title": "How the scenario reaches each holding",
+    "subtitle": "Explore the evidence. Conflicting effects without enough data stay unclassified.",
     "colHolding": "Holding / Weight",
     "colBucket": "Classification",
     "colChannel": "First Channel",
@@ -313,8 +345,8 @@
     "colRationale": "Transmission Rationale & Counterexamples"
   },
   "simulator": {
-    "title": "What-If Trade Simulator (Non-Destructive Preview & Undo)",
-    "subtitle": "Answers \"If I buy or swap into another security, does this shared risk shrink or grow?\" — comparing before vs after under the exact same scenario, window, date, and base currency.",
+    "title": "Before and after",
+    "subtitle": "Compare portfolios over the same period and scenario. Your holdings stay unchanged until you apply the preview.",
     "modeLabel": "Capital Mode",
     "modeRebalance": "Fixed Total Capital Swap (Trim existing to fund buy)",
     "modeAddCash": "Add External Capital (Increases total denominator)",

@@ -1,3 +1,4 @@
+import StudioNav from '@/components/StudioNav';
 import RiskContribution from '@/components/RiskContribution';
 import { PortfolioOverview, ScenarioBreakdown } from '@/components/PortfolioOverview';
 import { convertRows, fromBase, percentState, rowCurrency, withAmount, type EditorRow, type MoneyBasis } from '@/lib/holding_editor';
@@ -10,19 +11,15 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
-  Database,
   FileText,
   Filter,
-  FlaskConical,
   HelpCircle,
   Layers,
   Minus,
   Plus,
   RefreshCw,
   RotateCcw,
-  ScanSearch,
   Search,
-  Shield,
   Trash2,
   TrendingDown,
   TrendingUp,
@@ -39,7 +36,7 @@ import TradeSimulator from '@/components/TradeSimulator';
 import { DISCLAIMER_TEXT, FACTOR_I18N, PRESET_I18N } from '@/data/bilingualCatalog';
 import { FACTOR_IDS, assets, presets, type Asset } from '@/data/portfolioData';
 import { securityMasterRegistry } from '@/data/security_master';
-import { useI18n, type Lang } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { marketBadgeColor } from '@/lib/analysis';
 import {
   ECONOMIC_KNOWLEDGE,
@@ -84,11 +81,6 @@ const PIE_COLORS = [
 
 const MARKET_GROUPS = ['美股', 'A股', '日股', '港股', '全球对冲'];
 const BASE_CURRENCIES: CurrencyCode[] = ['CNY', 'USD', 'JPY', 'HKD'];
-const LANG_OPTIONS: Array<{ code: Lang; label: string }> = [
-  { code: 'zh', label: '中' },
-  { code: 'en', label: 'EN' },
-];
-
 const SAMPLE_CUSTOM_ETF_JSON = JSON.stringify(
   {
     ticker: 'SOXX_PARTIAL',
@@ -123,7 +115,7 @@ const groupMasterSecurities = (q: string) => {
 };
 
 export default function App() {
-  const { lang, setLang, t, pick, palette } = useI18n();
+  const { lang, t, pick, palette } = useI18n();
 
   const [editorRows, setEditorRows] = useState<EditorRow[]>(() =>
     presets[0].tickers.map(ticker => ({
@@ -177,6 +169,26 @@ export default function App() {
   const dataset = getDatasetSync(marketDataMode);
   const basis: MoneyBasis = { base: baseCurrency, mode: inputCurrencyMode };
   const [fxError, setFxError] = useState(false);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('arrived');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin:'0px 0px -4% 0px' });
+    document.querySelectorAll('main > section, .chapter-heading').forEach(node=>observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+  const [slide, setSlide] = useState(-1);
+  const changeSlide = (next: number) => {
+    if (next >= 0) setEditing(false);
+    setSlide(next);
+    requestAnimationFrame(() => {
+      if (next < 0) document.getElementById(['overview','risk','scenario'][slide])?.scrollIntoView({behavior:'instant'});
+      else window.scrollTo({top:0,behavior:'instant'});
+    });
+  };
   const [editing, setEditing] = useState(false);
   const ready = isMarketDatasetReady(marketDataMode);
   const changeBasis = (next: MoneyBasis) => {
@@ -594,174 +606,40 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-base text-slate-200">
-      {/* 顶部导航栏 */}
-      <header className="sticky top-0 z-40 border-b border-line bg-base/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15">
-              <ScanSearch className="h-5 w-5 text-sky-400" />
+    <div className="studio min-h-screen bg-base text-slate-200" data-slide={slide}>
+      <StudioNav slide={slide} go={changeSlide} summary={()=>setShowSummary(true)} info={()=>setShowDisclaimer(true)} />
+      <main>
+        <div id="overview" className="intro-stage">
+          <PortfolioOverview snapshot={snapshot} editing={editing} presenting={slide>=0}
+            onToggle={() => {
+              setEditing(!editing);
+              requestAnimationFrame(()=>document.getElementById(editing?'overview':'holdings-editor')?.scrollIntoView());
+            }}
+            presetName={selectedPresetId ? pick(PRESET_I18N[selectedPresetId]?.name) : undefined} />
+          <div className="quote-rail">
+            <div className="quote-switch">
+              {(['real','demo'] as const).map(mode=><button key={mode} aria-pressed={marketDataMode===mode}
+                onClick={()=>switchDataMode(mode)}>{t(mode==='real'?'header.modeReal':'header.modeDemo')}</button>)}
             </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-white sm:text-base">{t('header.title')}</h1>
-              <p className="hidden text-[11px] text-slate-400 lg:block">{t('header.subtitle')}</p>
+            <div className="quote-caption">
+              {translatedView.historical.isSimulated ?
+                <span className="text-amber-200">{t('dataBanner.demoBadge')}</span> :
+                <>
+                  <span>{t('dataBanner.realBody', { source: translatedView.historical.dataSourceSummary, range: translatedView.historical.dateRangeText })}</span>
+                  {translatedView.historical.isStale && <span className="stale" title={t('dataBanner.staleHint')}>
+                    {t('dataBanner.staleBadge', { updatedAt:translatedView.historical.generatedAt })}
+                  </span>}
+                  {snapshot.history.missingOrShortHoldings.length>0 && <button onClick={handleRetryQuotes} disabled={isRetryingQuotes}>
+                    {t('dataBanner.missingSummary',{ count:snapshot.history.missingOrShortHoldings.length, pct:formatPct(1-snapshot.history.coveredHoldingsWeight) })}
+                    <RefreshCw size={13} className={isRetryingQuotes?'animate-spin':''}/>
+                    {t(isRetryingQuotes?'dataBanner.retrying':'dataBanner.retryFetch')}
+                  </button>}
+                </>}
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* 真实行情 vs 演示模式切换 */}
-            <div
-              className="inline-flex shrink-0 overflow-hidden rounded-lg border border-line bg-card"
-              role="group"
-              aria-label={t('header.dataModeAria')}
-            >
-              <button
-                type="button"
-                aria-pressed={marketDataMode === 'real'}
-                onClick={() => switchDataMode('real')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                  marketDataMode === 'real'
-                    ? 'bg-emerald-500/20 text-emerald-200'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Database size={12} />
-                {t('header.modeReal')}
-              </button>
-              <button
-                type="button"
-                aria-pressed={marketDataMode === 'demo'}
-                onClick={() => switchDataMode('demo')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                  marketDataMode === 'demo'
-                    ? 'bg-amber-500/25 text-amber-200'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <FlaskConical size={12} />
-                {t('header.modeDemo')}
-              </button>
-            </div>
-
-            {/* 中 / EN 语言切换 */}
-            <div
-              className="inline-flex shrink-0 overflow-hidden rounded-lg border border-line bg-card"
-              role="group"
-              aria-label={t('header.langSwitchAria')}
-            >
-              {LANG_OPTIONS.map((opt) => {
-                const active = lang === opt.code;
-                return (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setLang(opt.code)}
-                    className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                      active ? 'bg-sky-500/20 text-sky-200' : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              aria-label={t('header.copySummary')}
-              onClick={() => setShowSummary(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-500/40 hover:text-sky-300"
-            >
-              <Copy size={13} />
-              <span className="hidden sm:inline">{t('header.copySummary')}</span>
-            </button>
-
-            <button
-              type="button"
-              aria-label={t('header.disclaimer')}
-              onClick={() => setShowDisclaimer(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-slate-200"
-            >
-              <FileText size={13} />
-              <span className="hidden sm:inline">{t('header.disclaimer')}</span>
-            </button>
           </div>
         </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
-        {/* 0. 数据来源与模拟演示隔离横幅 */}
-        {translatedView.historical.isSimulated ? (
-          <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-amber-500/50 bg-amber-500/15 px-4 py-3 text-xs text-amber-100 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-2.5">
-              <FlaskConical size={16} className="mt-0.5 shrink-0 text-amber-300" />
-              <div>
-                <span className="mr-2 rounded bg-amber-500/30 px-2 py-0.5 font-bold text-amber-100">
-                  {t('dataBanner.demoBadge')}
-                </span>
-                <span>{t('dataBanner.demoBody')}</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => switchDataMode('real')}
-              className="shrink-0 rounded-lg border border-amber-400/50 bg-base/70 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-base"
-            >
-              {t('dataBanner.switchToReal')}
-            </button>
-          </div>
-        ) : (
-          <div className="mb-5 flex flex-col justify-between gap-2 rounded-xl border border-line bg-card/80 px-4 py-2.5 text-xs text-slate-300 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                <Database size={11} />
-                {t('dataBanner.realBadge')}
-              </span>
-              <span className="text-slate-400">
-                {t('dataBanner.realBody', {
-                  source: translatedView.historical.dataSourceSummary,
-                  range: translatedView.historical.dateRangeText,
-                  updatedAt: translatedView.historical.generatedAt,
-                })}
-              </span>
-              {translatedView.historical.isStale && (
-                <span
-                  title={t('dataBanner.staleHint')}
-                  className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-200"
-                >
-                  {t('dataBanner.staleBadge', {
-                    updatedAt: translatedView.historical.generatedAt,
-                  })}
-                </span>
-              )}
-            </div>
-            {snapshot.history.missingOrShortHoldings.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-amber-300">
-                  {t('dataBanner.missingSummary', {
-                    count: snapshot.history.missingOrShortHoldings.length,
-                    pct: formatPct(1 - snapshot.history.coveredHoldingsWeight),
-                  })}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleRetryQuotes}
-                  disabled={isRetryingQuotes}
-                  className="inline-flex items-center gap-1 rounded border border-line bg-base px-2.5 py-1 text-[11px] text-sky-300 hover:border-sky-500/40"
-                >
-                  <RefreshCw size={11} className={isRetryingQuotes ? 'animate-spin' : ''} />
-                  {isRetryingQuotes ? t('dataBanner.retrying') : t('dataBanner.retryFetch')}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        <PortfolioOverview snapshot={snapshot} editing={editing} onToggle={() => setEditing(!editing)}
-          presetName={selectedPresetId ? pick(PRESET_I18N[selectedPresetId]?.name) : undefined} />
-
         <section hidden={!editing} id="holdings-editor" className="mb-6 rounded-xl border border-line bg-card p-4 sm:p-5">
+          <div className="editor-title"><h2>{t('overview.edit')}</h2><button onClick={()=>{setEditing(false);document.getElementById('overview')?.scrollIntoView()}}>{t('studio.done')} <Check size={16}/></button></div>
           {fxError && <p role="alert" className="mb-3 text-sm text-amber-300">{t('overview.fxError')}</p>}
           {/* 示例组合 */}
           <div className="flex flex-wrap items-center gap-2">
@@ -1206,25 +1084,14 @@ export default function App() {
           )}
         </section>
 
+        <RiskContribution view={translatedView.risk} windowWeeks={windowWeeks} onWindow={setWindowWeeks} />
+
         {/* 2. 首屏可核查结论 + 情景选择器 + 三大可解释支柱（替代旧 0–100 总分） */}
         <section id="scenario" className="mb-6 scroll-mt-36 rounded-xl border border-line bg-card p-5">
-          <div className="flex flex-col gap-3 border-b border-line pb-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <Shield size={17} className="text-sky-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                {t('conclusion.eyebrow')}
-              </span>
-              <span className="rounded-full border border-line bg-base px-2.5 py-0.5 text-[11px] text-slate-300">
-                {t('conclusion.horizonLabel', {
-                  horizon: pick(activeScenarioEval.scenario.horizon),
-                })}
-              </span>
-            </div>
-
-            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
-              <label htmlFor="scenario-picker" className="shrink-0 text-xs font-medium text-slate-300">
-                {t('conclusion.scenarioPickerLabel')}
-              </label>
+          <div className="scenario-controls">
+            <h2>{t('overview.scenario')}</h2>
+            <div>
+              <label htmlFor="scenario-picker" className="sr-only">{t('conclusion.scenarioPickerLabel')}</label>
               <select
                 id="scenario-picker"
                 value={snapshot.activeScenarioId}
@@ -1249,8 +1116,10 @@ export default function App() {
             </div>
           </div>
 
-          {portfolio.activeHoldings.length > 0 && <ScenarioBreakdown snapshot={snapshot} />}
-          <details className="mt-5 border-t border-line pt-4" open={portfolio.activeHoldings.length === 0}>
+          {portfolio.activeHoldings.length > 0
+            ? <ScenarioBreakdown snapshot={snapshot} />
+            : <p className="my-8 text-slate-300">{t('picker.emptyTitle')}</p>}
+          {slide < 0 && <details className="mt-5 border-t border-line pt-4" open={portfolio.activeHoldings.length === 0}>
             <summary className="cursor-pointer text-sm font-medium text-sky-200">{t('overview.details')}</summary>
           <p className="mt-4 text-sm leading-relaxed text-slate-100 sm:text-base">
             {translatedView.headlineParagraph}
@@ -1485,13 +1354,12 @@ export default function App() {
               </div>
             </div>
           )}
-          </details>
+          </details>}
         </section>
 
-        <RiskContribution view={translatedView.risk} windowWeeks={windowWeeks} onWindow={setWindowWeeks} />
-
         {/* 3. 左栏（表面分布 + 这些公司靠什么赚钱驱动矩阵） vs 右栏（传导图谱 + 个股抽屉） */}
-        <section id="network" className="mb-6 grid scroll-mt-36 gap-4 lg:grid-cols-2">
+        <div className="chapter-heading" id="network"><h2>{t('overview.network')}</h2></div>
+        <section id="network-panels" className="mb-6 grid scroll-mt-36 gap-4 lg:grid-cols-2">
           {/* 左栏 */}
           <div className="flex min-w-0 flex-col rounded-xl border border-line bg-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1824,7 +1692,7 @@ export default function App() {
         </section>
 
         {/* 4. 独立历史行情验证（热力图 + 区间回撤 + 剔除自我重叠的主题雷达） */}
-        <div id="history" className="scroll-mt-36" />
+        <div id="history" className="chapter-heading"><h2>{t('overview.history')}</h2></div>
         <HiddenCorrelationXRay
           activeHoldings={portfolio.activeHoldings}
           analysis={translatedView.historical}
@@ -1926,7 +1794,7 @@ export default function App() {
         )}
 
         {/* 6. 可撤销的模拟调仓（替代旧固定对冲解药推荐） */}
-        <div id="trade" className="scroll-mt-36" />
+        <div id="trade" className="chapter-heading"><h2>{t('overview.trade')}</h2></div>
         {ready && <TradeSimulator
           currentEntries={rawHoldingInputs}
           activeHoldings={portfolio.activeHoldings}

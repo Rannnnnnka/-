@@ -158,7 +158,7 @@ function translateRisk(snapshot: PortfolioDiagnosticSnapshot, lang: Lang) {
   const range = n ? risk.weeks[0] + ' – ' + risk.weeks[n - 1] : '';
   const volatility = risk.weeklyVolatility === null ? '—' : formatPct(risk.weeklyVolatility, 2) + '%';
   const notice = snapshot.history.isSimulated ? translateKey(lang, 'dataBanner.demoBadge')
-    : snapshot.history.isStale ? translateKey(lang, 'dataBanner.staleBadge') : '';
+    : snapshot.history.isStale ? translateKey(lang, 'dataBanner.staleBadge', { updatedAt: snapshot.history.generatedAt.slice(0, 10) }) : '';
   return { period, range, rows, headline, missing, volatility, notice };
 }
 
