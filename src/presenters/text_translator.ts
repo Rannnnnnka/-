@@ -133,7 +133,37 @@ export interface TranslatedPortfolioAnalysis {
   };
 }
 
+function points(value: number, lang: Lang) {
+  const rounded = Number(formatPct(value, 2));
+  return translateKey(lang, 'risk.points', { value: (rounded > 0 ? '+' : '') + rounded.toFixed(2) });
+}
+
+function translateRisk(snapshot: PortfolioDiagnosticSnapshot, lang: Lang) {
+  const { risk } = snapshot.history;
+  const n = risk.weeks.length;
+  const period = translateKey(lang, 'risk.period', { currency: snapshot.portfolio.baseCurrency, n });
+  const rows = risk.rows.map(row => ({
+    ...row, name: getDisplayInfo(row.id, lang).name,
+    capitalText: formatPct(row.weight, 2) + '%',
+    shareText: formatPct(row.share, 2) + '%',
+    gapText: points(row.share - row.weight, lang),
+  }));
+  const top = rows[0];
+  const headline = top
+    ? translateKey(lang, 'risk.lead', { id: top.id, weight: formatPct(top.weight, 2), share: formatPct(top.share, 2) })
+    : translateKey(lang, 'risk.' + risk.status, { min: MARKET_UNIVERSE.thresholds.min_valid_weeks, n });
+  const missing = risk.missingIds.length
+    ? translateKey(lang, 'risk.missing', { ids: risk.missingIds.join(translateKey(lang, 'meta.listSeparator')) })
+    : '';
+  const range = n ? risk.weeks[0] + ' – ' + risk.weeks[n - 1] : '';
+  const volatility = risk.weeklyVolatility === null ? '—' : formatPct(risk.weeklyVolatility, 2) + '%';
+  const notice = snapshot.history.isSimulated ? translateKey(lang, 'dataBanner.demoBadge')
+    : snapshot.history.isStale ? translateKey(lang, 'dataBanner.staleBadge') : '';
+  return { period, range, rows, headline, missing, volatility, notice };
+}
+
 export interface TranslatedDiagnosticView {
+  risk: ReturnType<typeof translateRisk>;
   headlineParagraph: string;
   evidenceMixSummary: string;
   historical: TranslatedPortfolioAnalysis;
@@ -939,6 +969,7 @@ export function translateDiagnosticSnapshot(
   }
 
   // Structured copied summary (100% consistent with UI, includes Demo label when simulated)
+  const risk = translateRisk(snapshot, lang);
   const summaryLines: string[] = [];
   if (historical.isSimulated) {
     summaryLines.push(tmpl.summaryDemoHeader);
@@ -972,6 +1003,8 @@ export function translateDiagnosticSnapshot(
       }),
     );
 
+    summaryLines.push([translateKey(lang, 'risk.heading'), risk.notice, risk.period, risk.range, risk.headline, risk.missing]
+      .filter(Boolean).join(' · '));
     if (portfolio.lookThrough.penetratedEtfs.length > 0) {
       summaryLines.push(
         fmt(tmpl.summaryLookThroughLine, {
@@ -1052,6 +1085,7 @@ export function translateDiagnosticSnapshot(
 
   return {
     headlineParagraph,
+    risk,
     evidenceMixSummary,
     historical,
     copiedSummaryText: summaryLines.join('\n'),
@@ -1138,6 +1172,26 @@ export function translateTradeSimulation(
       deltaText: fmtSignedPct(d.historyCoverageAfter - d.historyCoverageBefore),
     },
   ];
+
+  const before = sim.before.history.risk;
+  const after = sim.after.history.risk;
+  const sameWeeks = before.weeks.length === after.weeks.length &&
+    before.weeks.every((week, index) => after.weeks[index] === week);
+  const a = before.rows[0], b = after.rows[0];
+  const unavailable = translateKey(lang, 'risk.unmatched');
+  const vol = (v: number | null) => v === null ? '—' : formatPct(v, 2) + '%';
+  rows.push({
+    key: 'weeklyVolatility', label: translateKey(lang, 'risk.volLabel', { currency: ccy }),
+    beforeText: vol(before.weeklyVolatility), afterText: vol(after.weeklyVolatility),
+    deltaText: sameWeeks && before.weeklyVolatility !== null && after.weeklyVolatility !== null
+      ? points(after.weeklyVolatility - before.weeklyVolatility, lang) : unavailable,
+  }, {
+    key: 'riskLeader', label: translateKey(lang, 'risk.compare', { currency: ccy }),
+    beforeText: a ? a.id + ' ' + formatPct(a.share, 2) + '%' : '—',
+    afterText: b ? b.id + ' ' + formatPct(b.share, 2) + '%' : '—',
+    deltaText: !sameWeeks || !a || !b ? unavailable : a.id !== b.id
+      ? translateKey(lang, 'risk.changed') : points(b.share - a.share, lang),
+  });
 
   const warnings: TranslatedSimulationView['warnings'] = [];
 

@@ -3,6 +3,50 @@
     "pageTitle": "Portfolio X-Ray · From Sector Labels to Shared Risks",
     "listSeparator": ", "
   },
+  "risk": {
+    "heading": "Risk contribution",
+    "window": "{n} weeks",
+    "period": "{currency} returns · {n} shared weeks",
+    "weekly": "Weekly portfolio volatility",
+    "asset": "Holding",
+    "capital": "Capital weight",
+    "share": "Risk share",
+    "gap": "Gap",
+    "points": "{value} pp",
+    "lead": "{id} holds {weight}% of capital and accounts for {share}% of portfolio volatility.",
+    "offset": "A negative share offset some volatility in this period. Positive shares can therefore total more than 100%.",
+    "method": "Uses current weights each week, including currency movements and ETF prices. Shares reflect how holdings moved with the portfolio and sum to 100% before rounding. Gap equals risk share minus capital weight.",
+    "limits": "Short samples are sensitive to individual weeks. These figures describe past volatility and do not predict losses.",
+    "empty": "Add a holding with a positive value.",
+    "invalid": "Check the holding amounts and exchange rates.",
+    "flat": "Weekly portfolio returns barely varied. Risk shares are undefined.",
+    "insufficient_data": "All holdings need at least {min} shared weeks. Only {n} are available, so portfolio risk shares are unavailable.",
+    "missing": "Insufficient price or exchange-rate history for {ids}.",
+    "compare": "Largest risk contributor · {currency}",
+    "unmatched": "Different or insufficient samples",
+    "volLabel": "Weekly volatility · {currency}",
+    "changed": "Leader changed"
+  },
+  "overview": {
+    "risk": "Risk contribution",
+    "title": "Portfolio overview",
+    "sample": "Sample · {name}",
+    "value": "Value · {currency}",
+    "positions": "Active holdings",
+    "largest": "Largest position",
+    "coverage": "Weight with price history",
+    "edit": "Edit holdings",
+    "done": "Close editor",
+    "details": "Evidence, revenue exposure and concentration",
+    "scenario": "Scenario",
+    "network": "Allocation & links",
+    "history": "Historical patterns",
+    "trade": "Simulate a trade",
+    "exposure": "{pct}% of the portfolio may face pressure under “{name}”",
+    "scope": "Based on direct holdings by value. Percentages show exposure, not forecast losses.",
+    "excluded": "{count} rows excluded. Open the editor to check your inputs.",
+    "fxError": "Exchange rate unavailable. Check market data before converting."
+  },
   "header": {
     "title": "Portfolio X-Ray · Shared Risk Diagnostics",
     "subtitle": "Trace holdings from business segments and customer budgets to shared shocks — cross-checked with independent market history",
@@ -17,13 +61,13 @@
     "demoBadge": "Simulated Data — For Demonstration Only",
     "demoBody": "The historical co-movement section is currently using synthetic demonstration prices. Simulated series cannot independently validate business assumptions — switch back to real historical data on the right.",
     "switchToReal": "Switch to Real Market Data",
-    "realBadge": "Isolated Real Historical Market Data",
-    "realBody": "Historical prices loaded from {source} (range {range}, snapshot {updatedAt}) with zero synthetic random backfill.",
-    "staleBadge": "Cached Snapshot Aged ({updatedAt})",
+    "realBadge": "Historical prices",
+    "realBody": "{source} · {range} · Snapshot {updatedAt}",
+    "staleBadge": "Snapshot over 14 days old",
     "staleHint": "Local real market cache is over 14 days old; refresh offline factor data or retry live single-ticker fetch in dev.",
     "retryFetch": "Retry Missing Quotes",
     "retrying": "Fetching...",
-    "missingSummary": "{count} holding(s) ({pct}% of portfolio value) have fewer than 8 valid single weeks; market-adjusted correlation is paused for them while business structure remains available."
+    "missingSummary": "Insufficient history for {count} holdings ({pct}% by value)"
   },
   "picker": {
     "presetsLabel": "Sample Portfolios",
@@ -57,7 +101,7 @@
     "viewLookThrough": "ETF Look-Through View (Merge Underlying)",
     "etfImportBtn": "ETF Look-Through / Custom JSON",
     "dataManageBtn": "Add Security / CSV I/O",
-    "fxHelperNote": "Total portfolio value: {currency} {total}. Note the distinction between Base-Currency Translation Return ((1+local)×(1+FX)−1) and Corporate Operating FX Sensitivity — owning USD equities does not automatically bet on a weaker JPY."
+    "fxHelperNote": "Portfolio value {currency} {total}. Changing currency or input units converts amounts at snapshot rates and preserves weights."
   },
   "etfModal": {
     "title": "ETF Underlying Look-Through & Custom Disclosure Adapter",

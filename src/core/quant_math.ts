@@ -1015,3 +1015,78 @@ export function computeSubperiodDrawdownStats(
     jointDownWeeks,
   };
 }
+
+export interface RiskAttribution {
+  status: 'ok' | 'empty' | 'invalid' | 'insufficient_data' | 'flat';
+  weeks: string[];
+  missingIds: string[];
+  weeklyVolatility: number | null;
+  rows: Array<{ id: string; weight: number; share: number }>;
+}
+
+/**
+ * Euler attribution of historical weekly volatility at constant current weights.
+ * Cov(r_i, r_p) = (S w)_i. Pair each asset with the same full portfolio
+ * series so that covariance terms add to portfolio variance, even with gaps.
+ * Input returns are logs, but portfolio aggregation uses simple returns.
+ */
+export function computeRiskAttribution(
+  ids: string[],
+  weights: Record<string, number>,
+  returns: Record<string, ReturnSeriesMap | null | undefined>,
+  weeks: string[],
+  minimum = DEFAULT_MIN_VALID_WEEKS,
+): RiskAttribution {
+  const empty: RiskAttribution = {
+    status: 'empty', weeks: [], missingIds: [], weeklyVolatility: null, rows: [],
+  };
+  if (!ids.length) return empty;
+  const minWeeks = Math.max(DEFAULT_MIN_VALID_WEEKS, minimum);
+  const values: Record<string, ReturnSeriesMap> = {};
+  const dates = [...new Set(weeks)].sort();
+  const total = ids.reduce((sum, id) => sum + weights[id], 0);
+  if (!Number.isFinite(total) || total <= 0 || ids.some(id => !(weights[id] > 0))) {
+    return { ...empty, status: 'invalid' };
+  }
+  for (const id of ids) {
+    const series = new Map<string, number>();
+    for (const date of dates) {
+      const log = returns[id]?.get(date);
+      if (log === undefined || !Number.isFinite(log)) continue;
+      const r = Math.expm1(log);
+      if (Number.isFinite(r)) series.set(date, r);
+    }
+    values[id] = series;
+  }
+  const missingIds = ids.filter(id => values[id].size < minWeeks);
+  const portfolio = new Map<string, number>();
+  for (const date of dates) {
+    let r = 0;
+    for (const id of ids) {
+      const value = values[id].get(date);
+      if (value === undefined) { r = NaN; break; }
+      r += weights[id] / total * value;
+    }
+    if (Number.isFinite(r)) portfolio.set(date, r);
+  }
+  const used = [...portfolio.keys()];
+  const n = used.length;
+  if (n < minWeeks) return { ...empty, status: 'insufficient_data', weeks: used, missingIds };
+  const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / n;
+  const avg = mean([...portfolio.values()]);
+  const sumSquares = [...portfolio.values()].reduce((s, x) => s + (x - avg) ** 2, 0);
+  if (!Number.isFinite(sumSquares)) return { ...empty, status: 'invalid' };
+  if (sumSquares <= (n - 1) * 1e-24) {
+    return { ...empty, weeks: used, status: 'flat', weeklyVolatility: 0 };
+  }
+  const rows = ids.map(id => {
+    const { x, y } = alignPairwise(values[id], portfolio);
+    const center = mean(x);
+    const cross = x.reduce((s, value, i) => s + (value - center) * (y[i] - avg), 0);
+    const weight = weights[id] / total;
+    return { id, weight, share: weight * cross / sumSquares };
+  });
+  if (rows.some(row => !Number.isFinite(row.share))) return { ...empty, status: 'invalid' };
+  rows.sort((a, b) => b.share - a.share || a.id.localeCompare(b.id));
+  return { status: 'ok', weeks: used, missingIds, weeklyVolatility: Math.sqrt(sumSquares / (n - 1)), rows };
+}

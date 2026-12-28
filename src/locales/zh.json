@@ -3,6 +3,50 @@
     "pageTitle": "持仓 X 光机 · 从行业分布到共同风险",
     "listSeparator": "、"
   },
+  "risk": {
+    "heading": "风险贡献度",
+    "window": "{n} 周",
+    "period": "{currency} 本位币 · {n} 个共同有效周",
+    "weekly": "组合周波动率",
+    "asset": "直接持仓",
+    "capital": "资金权重",
+    "share": "风险占比",
+    "gap": "差值",
+    "points": "{value} 个百分点",
+    "lead": "{id} 占资金的 {weight}%，贡献了组合波动的 {share}%。",
+    "offset": "负值表示该持仓在这段时间抵消了部分组合波动，因此其他持仓的贡献合计可能超过 100%。",
+    "method": "按当前直接持仓权重逐周计算，包含汇率变化，ETF 按基金自身价格计算。风险占比反映各持仓与组合一起波动的程度，合计为 100%（四舍五入前）。差值为风险占比减去资金权重。",
+    "limits": "短期样本对个别交易周很敏感。结果只描述历史波动，不能预测亏损。",
+    "empty": "请先添加有效持仓。",
+    "invalid": "请先检查持仓金额和换算汇率。",
+    "flat": "组合周收益几乎没有变化，无法分解风险占比。",
+    "insufficient_data": "所有持仓至少需要 {min} 个共同有效周。当前只有 {n} 周，暂不计算整个组合的风险贡献。",
+    "missing": "缺少价格或汇率历史的持仓：{ids}",
+    "compare": "最大风险来源 · {currency}",
+    "unmatched": "样本不同或不足",
+    "volLabel": "组合周波动率 · {currency}",
+    "changed": "最大来源变化"
+  },
+  "overview": {
+    "risk": "风险贡献度",
+    "title": "组合总览",
+    "sample": "示例 · {name}",
+    "value": "总市值 · {currency}",
+    "positions": "有效持仓数",
+    "largest": "最大单项权重",
+    "coverage": "历史行情覆盖仓位",
+    "edit": "编辑持仓",
+    "done": "收起编辑区",
+    "details": "查看判断依据、营收敞口与集中度",
+    "scenario": "情景诊断",
+    "network": "持仓分布与关系",
+    "history": "历史联动",
+    "trade": "模拟调仓",
+    "exposure": "在「{name}」情景下，{pct}% 的仓位可能承压",
+    "scope": "按直接持仓市值计算，占比不代表预计跌幅。",
+    "excluded": "{count} 行持仓未计入分析，请打开编辑区检查。",
+    "fxError": "缺少可用汇率，已暂停相关换算。请检查行情数据。"
+  },
   "header": {
     "title": "持仓 X 光机 · 跨市场伪分散诊断",
     "subtitle": "从公司业务、客户需求与共同冲击出发，核查哪些持仓可能一起承压，并用独立历史行情交叉检验",
@@ -17,13 +61,13 @@
     "demoBadge": "模拟数据，仅用于演示",
     "demoBody": "当前历史联动模块正在使用模拟演示行情。模拟行情不能用于独立验证业务假设，点击右侧可切回真实历史行情。",
     "switchToReal": "切回真实历史行情",
-    "realBadge": "真实历史行情已隔离加载",
-    "realBody": "历史价格来自 {source}（区间 {range}，快照日期 {updatedAt}），未混入任何模拟随机数。",
-    "staleBadge": "缓存快照较旧（{updatedAt}）",
+    "realBadge": "历史行情",
+    "realBody": "{source} · {range} · 快照 {updatedAt}",
+    "staleBadge": "快照已超过 14 天",
     "staleHint": "本地真实缓存距今已超过 14 天；开发环境下可拉取最新单股行情或重新执行离线更新脚本。",
     "retryFetch": "重试拉取缺失行情",
     "retrying": "拉取中...",
-    "missingSummary": "{count} 只持仓（占组合 {pct}%）缺少足够周度样本，已暂停其扣大盘联动评估，但业务结构假设仍可正常核查。"
+    "missingSummary": "{count} 只持仓样本不足，占组合 {pct}%"
   },
   "picker": {
     "presetsLabel": "示例组合",
@@ -57,7 +101,7 @@
     "viewLookThrough": "底层穿透视角（合并 ETF 披露成分）",
     "etfImportBtn": "ETF 穿透披露 / 自定义导入",
     "dataManageBtn": "新增证券 / CSV 导入导出",
-    "fxHelperNote": "本位币口径总市值：{currency} {total}。注意区分「本位币汇率换算损益：(1+当地收益)×(1+汇率变动)−1」与「企业自身跨国经营对汇率的敏感方向」，持有美元计价股票并不自动等于企业受益于日元贬值。"
+    "fxHelperNote": "组合市值 {currency} {total}。切换币种或输入口径会按当前快照汇率换算金额，权重保持不变。"
   },
   "etfModal": {
     "title": "ETF 底层成分穿透与自定义导入",

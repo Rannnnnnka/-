@@ -1,3 +1,6 @@
+import RiskContribution from '@/components/RiskContribution';
+import { PortfolioOverview, ScenarioBreakdown } from '@/components/PortfolioOverview';
+import { convertRows, fromBase, percentState, rowCurrency, withAmount, type EditorRow, type MoneyBasis } from '@/lib/holding_editor';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -55,6 +58,9 @@ import {
   canonicalizeTicker,
   ensureHotStocksLoaded,
   ensureMarketDatasetLoaded,
+  getDatasetSync,
+  isMarketDatasetReady,
+  resolveFxRateToBase,
   getLocalizedMarketGroup,
   getLocalizedStockField,
   type CurrencyCode,
@@ -62,6 +68,7 @@ import {
   type RollingWindowWeeks,
 } from '@/services/data_loader';
 
+const DEFAULT_AMOUNT = 10000;
 const PIE_COLORS = [
   '#38BDF8',
   '#34D399',
@@ -107,13 +114,6 @@ const SAMPLE_CUSTOM_ETF_JSON = JSON.stringify(
   2,
 );
 
-interface EditorRow {
-  rowId: string;
-  ticker: string;
-  rawInput: string;
-  numericAmount: number;
-}
-
 const groupMasterSecurities = (q: string) => {
   const matched = securityMasterRegistry.search(q, 120);
   return MARKET_GROUPS.map((g) => ({
@@ -125,7 +125,11 @@ const groupMasterSecurities = (q: string) => {
 export default function App() {
   const { lang, setLang, t, pick, palette } = useI18n();
 
-  const [editorRows, setEditorRows] = useState<EditorRow[]>([]);
+  const [editorRows, setEditorRows] = useState<EditorRow[]>(() =>
+    presets[0].tickers.map(ticker => ({
+      rowId: ticker, ticker, rawInput: String(DEFAULT_AMOUNT), numericAmount: DEFAULT_AMOUNT,
+    })),
+  );
   const [undoRows, setUndoRows] = useState<EditorRow[] | null>(null);
   const [weightMode, setWeightMode] = useState<'amount' | 'percent'>('amount');
   const [percentDrafts, setPercentDrafts] = useState<Record<string, string>>({});
@@ -148,7 +152,7 @@ export default function App() {
 
   const [query, setQuery] = useState('');
   const [showPicker, setShowPicker] = useState(false);
-  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(presets[0].id);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
 
   const [showDisclaimer, setShowDisclaimer] = useState(false);
@@ -168,44 +172,65 @@ export default function App() {
 
   const byTicker = useMemo(() => new Map(assets.map((a) => [a.ticker, a])), []);
 
-  const DEFAULT_AMOUNT = 10000;
   const MAX_ASSETS = 14;
 
+  const dataset = getDatasetSync(marketDataMode);
+  const basis: MoneyBasis = { base: baseCurrency, mode: inputCurrencyMode };
+  const [fxError, setFxError] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const ready = isMarketDatasetReady(marketDataMode);
+  const changeBasis = (next: MoneyBasis) => {
+    const rows = convertRows(editorRows, basis, next, dataset);
+    const undo = undoRows && convertRows(undoRows, basis, next, dataset);
+    const { rate } = resolveFxRateToBase(baseCurrency, next.base, dataset);
+    if (!rows || (undoRows && !undo) || !rate) {
+      setFxError(true);
+      return;
+    }
+    setEditorRows(rows);
+    setUndoRows(undo);
+    setPercentAnchorTotal(total => total * rate);
+    setBaseCurrency(next.base);
+    setInputCurrencyMode(next.mode);
+    setFxError(false);
+  };
+
   const makeRowsFromEntries = (entries: RawHoldingInput[]): EditorRow[] =>
-    entries.map((e, idx) => ({
+    entries.map((e, idx) => withAmount({
       rowId: `${canonicalizeTicker(e.ticker)}-${idx}-${Date.now()}`,
-      ticker: canonicalizeTicker(e.ticker),
-      rawInput: String(Math.round(e.amount * 100) / 100),
-      numericAmount: e.amount,
-    }));
+      ticker: canonicalizeTicker(e.ticker), rawInput: '', numericAmount: 0,
+    }, e.amount));
 
   const syncPercentDraftsFromRows = (rows: EditorRow[]) => {
-    const posSum = rows.reduce((s, r) => s + (r.numericAmount > 0 ? r.numericAmount : 0), 0);
-    setPercentAnchorTotal(posSum > 0 ? posSum : Math.max(DEFAULT_AMOUNT, rows.length * DEFAULT_AMOUNT));
-    const drafts: Record<string, string> = {};
-    for (const r of rows) {
-      if (r.numericAmount <= 0 || posSum <= 0) {
-        drafts[r.rowId] = '0';
-      } else {
-        const pct = (r.numericAmount / posSum) * 100;
-        drafts[r.rowId] = String(Math.round(pct * 100) / 100);
-      }
+    const state = percentState(rows, basis, dataset, DEFAULT_AMOUNT * Math.max(1, rows.length));
+    if (!state) {
+      setWeightMode('amount');
+      setFxError(true);
+      return false;
     }
-    setPercentDrafts(drafts);
+    setPercentAnchorTotal(state.anchor);
+    setPercentDrafts(state.drafts);
+    setFxError(false);
+    return true;
+  };
+
+  const replaceFromBase = (entries: RawHoldingInput[]) => {
+    const rows = convertRows(makeRowsFromEntries(entries), { base: baseCurrency, mode: 'unified_base' }, basis, dataset);
+    if (!rows) {
+      setFxError(true);
+      return false;
+    }
+    setEditorRows(rows);
+    syncPercentDraftsFromRows(rows);
+    setUndoRows(null);
+    return true;
   };
 
   const loadPreset = (id: string) => {
     const preset = presets.find((p) => p.id === id);
     if (!preset) return;
+    if (!replaceFromBase(preset.tickers.map(ticker => ({ ticker, amount: DEFAULT_AMOUNT })))) return;
     setSelectedPresetId(id);
-    const rows: EditorRow[] = preset.tickers.map((tk, idx) => ({
-      rowId: `${tk}-${idx}`,
-      ticker: tk,
-      rawInput: String(DEFAULT_AMOUNT),
-      numericAmount: DEFAULT_AMOUNT,
-    }));
-    setEditorRows(rows);
-    syncPercentDraftsFromRows(rows);
     setSelectedNode(null);
     if (id === 'ai_cross_market_trap') {
       setScenarioId('ai_capex_slowdown');
@@ -216,16 +241,11 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    loadPreset(presets[0].id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const switchWeightMode = (nextMode: 'amount' | 'percent') => {
     if (nextMode === weightMode) return;
     if (nextMode === 'percent') {
       // Switching Amount -> Percent initializes display drafts without altering underlying weights
-      syncPercentDraftsFromRows(editorRows);
+      if (!syncPercentDraftsFromRows(editorRows)) return;
     }
     setWeightMode(nextMode);
   };
@@ -239,15 +259,10 @@ export default function App() {
       if (selectedNode === canon) setSelectedNode(null);
     } else {
       if (editorRows.length >= MAX_ASSETS) return;
-      nextRows = [
-        ...editorRows,
-        {
-          rowId: `${canon}-${Date.now()}`,
-          ticker: canon,
-          rawInput: String(DEFAULT_AMOUNT),
-          numericAmount: DEFAULT_AMOUNT,
-        },
-      ];
+      const [row] = makeRowsFromEntries([{ ticker: canon, amount: DEFAULT_AMOUNT }]);
+      const converted = fromBase(row, DEFAULT_AMOUNT, basis, dataset);
+      if (!converted) return setFxError(true);
+      nextRows = [...editorRows, converted];
     }
     setEditorRows(nextRows);
     syncPercentDraftsFromRows(nextRows);
@@ -263,18 +278,15 @@ export default function App() {
   };
 
   const resetEqual = () => {
-    const nextRows = editorRows.map((r) => ({
-      ...r,
-      rawInput: String(DEFAULT_AMOUNT),
-      numericAmount: DEFAULT_AMOUNT,
-    }));
-    setEditorRows(nextRows);
-    syncPercentDraftsFromRows(nextRows);
+    const total = portfolio.totalBaseValue || DEFAULT_AMOUNT * editorRows.length;
+    replaceFromBase(editorRows.map(({ ticker }) => ({ ticker, amount: total / editorRows.length })));
     setSelectedPresetId(null);
   };
 
   const clearAll = () => {
     setEditorRows([]);
+    setUndoRows(null);
+    setFxError(false);
     setPercentDrafts({});
     setSelectedPresetId(null);
     setSelectedNode(null);
@@ -286,25 +298,17 @@ export default function App() {
       r.rowId === rowId ? { ...r, rawInput: rawText, numericAmount: parsed } : r,
     );
     setEditorRows(nextRows);
+    setFxError(false);
     setSelectedPresetId(null);
   };
 
   const updateRowPercent = (rowId: string, rawPctText: string) => {
-    setPercentDrafts((prev) => ({ ...prev, [rowId]: rawPctText }));
-    const pctVal = rawPctText.trim() === '' ? 0 : Number(rawPctText);
-    const anchor = percentAnchorTotal > 0 ? percentAnchorTotal : DEFAULT_AMOUNT * Math.max(1, editorRows.length);
-    const nextAmt = Number.isFinite(pctVal) ? (pctVal / 100) * anchor : Number.NaN;
-    setEditorRows((prev) =>
-      prev.map((r) =>
-        r.rowId === rowId
-          ? {
-              ...r,
-              numericAmount: nextAmt,
-              rawInput: Number.isFinite(nextAmt) ? String(Math.round(nextAmt * 100) / 100) : rawPctText,
-            }
-          : r,
-      ),
-    );
+    const row = editorRows.find(r => r.rowId === rowId);
+    if (!row) return;
+    const next = fromBase(row, Number(rawPctText) / 100 * percentAnchorTotal, basis, dataset);
+    if (!next) return setFxError(true);
+    setPercentDrafts(prev => ({ ...prev, [rowId]: rawPctText }));
+    setEditorRows(prev => prev.map(r => r.rowId === rowId ? next : r));
     setSelectedPresetId(null);
   };
 
@@ -318,25 +322,16 @@ export default function App() {
 
   const normalizePercentInputsTo100 = () => {
     if (percentDraftSum <= 0) return;
-    const anchor = percentAnchorTotal > 0 ? percentAnchorTotal : DEFAULT_AMOUNT * Math.max(1, editorRows.length);
-    const nextDrafts: Record<string, string> = {};
-    const nextRows = editorRows.map((r) => {
-      const curPct = Number(percentDrafts[r.rowId] ?? 0);
-      if (!Number.isFinite(curPct) || curPct <= 0) {
-        nextDrafts[r.rowId] = curPct < 0 ? String(curPct) : '0';
-        return r;
-      }
-      const normPct = (curPct / percentDraftSum) * 100;
-      nextDrafts[r.rowId] = String(Math.round(normPct * 100) / 100);
-      const amt = (normPct / 100) * anchor;
-      return {
-        ...r,
-        numericAmount: amt,
-        rawInput: String(Math.round(amt * 100) / 100),
-      };
-    });
-    setPercentDrafts(nextDrafts);
-    setEditorRows(nextRows);
+    const rows: EditorRow[] = [];
+    for (const row of editorRows) {
+      const share = Number(percentDrafts[row.rowId] ?? 0) / percentDraftSum;
+      if (!Number.isFinite(share) || share < 0) return;
+      const next = fromBase(row, share * percentAnchorTotal, basis, dataset);
+      if (!next) return setFxError(true);
+      rows.push(next);
+    }
+    setEditorRows(rows);
+    syncPercentDraftsFromRows(rows);
   };
 
   // Raw entries passed into the single unified engine
@@ -399,6 +394,13 @@ export default function App() {
       cancelled = true;
     };
   }, [editorRows, marketDataMode, customEtfs]);
+
+  const switchDataMode = (mode: MarketDataMode) => {
+    if (mode === marketDataMode) return;
+    setWeightMode('amount');
+    setFxError(false);
+    setMarketDataMode(mode);
+  };
 
   const handleRetryQuotes = async () => {
     setIsRetryingQuotes(true);
@@ -532,13 +534,11 @@ export default function App() {
   const handleLoadLookThroughSample = () => {
     const sample = JSON.parse(SAMPLE_CUSTOM_ETF_JSON) as EtfDisclosureRecord;
     setCustomEtfs((prev) => ({ ...prev, [sample.ticker]: sample }));
-    const sampleRows = makeRowsFromEntries([
+    if (!replaceFromBase([
       { ticker: 'NVDA', amount: 10000 },
       { ticker: 'SOXX_PARTIAL', amount: 40000 },
       { ticker: 'KO', amount: 50000 },
-    ]);
-    setEditorRows(sampleRows);
-    syncPercentDraftsFromRows(sampleRows);
+    ])) return;
     setPortfolioViewMode('look_through');
     setSelectedPresetId(null);
     setShowEtfModal(false);
@@ -618,7 +618,7 @@ export default function App() {
               <button
                 type="button"
                 aria-pressed={marketDataMode === 'real'}
-                onClick={() => setMarketDataMode('real')}
+                onClick={() => switchDataMode('real')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   marketDataMode === 'real'
                     ? 'bg-emerald-500/20 text-emerald-200'
@@ -631,7 +631,7 @@ export default function App() {
               <button
                 type="button"
                 aria-pressed={marketDataMode === 'demo'}
-                onClick={() => setMarketDataMode('demo')}
+                onClick={() => switchDataMode('demo')}
                 className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   marketDataMode === 'demo'
                     ? 'bg-amber-500/25 text-amber-200'
@@ -669,6 +669,7 @@ export default function App() {
 
             <button
               type="button"
+              aria-label={t('header.copySummary')}
               onClick={() => setShowSummary(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-500/40 hover:text-sky-300"
             >
@@ -678,6 +679,7 @@ export default function App() {
 
             <button
               type="button"
+              aria-label={t('header.disclaimer')}
               onClick={() => setShowDisclaimer(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-slate-200"
             >
@@ -703,7 +705,7 @@ export default function App() {
             </div>
             <button
               type="button"
-              onClick={() => setMarketDataMode('real')}
+              onClick={() => switchDataMode('real')}
               className="shrink-0 rounded-lg border border-amber-400/50 bg-base/70 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-base"
             >
               {t('dataBanner.switchToReal')}
@@ -756,8 +758,11 @@ export default function App() {
           </div>
         )}
 
-        {/* 1. 持仓配置与多币种 / ETF 穿透编辑区 */}
-        <section className="mb-6 rounded-xl border border-line bg-card p-4 sm:p-5">
+        <PortfolioOverview snapshot={snapshot} editing={editing} onToggle={() => setEditing(!editing)}
+          presetName={selectedPresetId ? pick(PRESET_I18N[selectedPresetId]?.name) : undefined} />
+
+        <section hidden={!editing} id="holdings-editor" className="mb-6 rounded-xl border border-line bg-card p-4 sm:p-5">
+          {fxError && <p role="alert" className="mb-3 text-sm text-amber-300">{t('overview.fxError')}</p>}
           {/* 示例组合 */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-xs font-medium uppercase tracking-wider text-slate-500">
@@ -821,7 +826,9 @@ export default function App() {
                   <button
                     key={ccy}
                     type="button"
-                    onClick={() => setBaseCurrency(ccy)}
+                    disabled={!ready}
+                    aria-pressed={baseCurrency === ccy}
+                    onClick={() => changeBasis({ ...basis, base: ccy })}
                     className={`px-2 py-1 text-[11px] font-semibold ${
                       baseCurrency === ccy
                         ? 'bg-sky-500/20 text-sky-200'
@@ -837,12 +844,10 @@ export default function App() {
             <div className="flex min-w-0 items-center gap-2">
               <span className="shrink-0 text-slate-400">{t('picker.currencyModeLabel')}:</span>
               <select
+                aria-label={t('picker.currencyModeLabel')}
                 value={inputCurrencyMode}
-                onChange={(e) =>
-                  setInputCurrencyMode(
-                    e.target.value as 'unified_base' | 'native_asset_currency',
-                  )
-                }
+                disabled={!ready}
+                onChange={e => changeBasis({ ...basis, mode: e.target.value as MoneyBasis['mode'] })}
                 className="w-full min-w-0 max-w-full flex-1 truncate rounded-md border border-line bg-card px-2 py-1 text-xs text-slate-200"
               >
                 <option value="unified_base">{t('picker.currencyModeUnified')}</option>
@@ -853,6 +858,7 @@ export default function App() {
             <div className="flex min-w-0 items-center gap-2">
               <span className="shrink-0 text-slate-400">{t('picker.viewModeLabel')}:</span>
               <select
+                aria-label={t('picker.viewModeLabel')}
                 value={portfolioViewMode}
                 onChange={(e) =>
                   setPortfolioViewMode(e.target.value as 'instrument' | 'look_through')
@@ -1004,7 +1010,7 @@ export default function App() {
           {portfolio.invalidEntries.length > 0 && (
             <div className="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-200">
               <AlertTriangle size={14} className="shrink-0 text-rose-400" />
-              <span>{t('picker.invalidNegative')}</span>
+              <span>{t(portfolio.invalidEntries.some(e => e.reason === 'missing_fx_rate') ? 'overview.fxError' : 'picker.invalidNegative')}</span>
             </div>
           )}
           {portfolio.mergedDuplicateTickers.length > 0 && (
@@ -1048,6 +1054,7 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    disabled={!ready || portfolio.invalidEntries.length > 0}
                     aria-pressed={weightMode === 'percent'}
                     onClick={() => switchWeightMode('percent')}
                     className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
@@ -1088,7 +1095,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-2 lg:grid-cols-2">
                 {editorRows.map((row) => {
                   const catAsset: Asset | null = byTicker.get(row.ticker) ?? null;
                   const customEtf = customEtfs[row.ticker];
@@ -1105,7 +1112,7 @@ export default function App() {
                   return (
                     <div
                       key={row.rowId}
-                      className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
+                      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border px-3 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] ${
                         isInvalid
                           ? 'border-rose-500/60 bg-rose-500/10'
                           : isZero
@@ -1120,53 +1127,60 @@ export default function App() {
                       >
                         {stockMarket}
                       </span>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0">
                         <button
                           type="button"
                           onClick={() => setSelectedNode(row.ticker)}
-                          className="truncate text-left text-xs font-medium text-slate-200 hover:text-sky-300"
+                          className="max-w-full truncate text-left text-sm font-medium text-slate-200 hover:text-sky-300"
                         >
                           {stockName}
                           <span className="ml-1 text-slate-500">{row.ticker}</span>
                         </button>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-xs tabular-nums text-slate-400">
                           {isZero ? (
                             <span className="text-amber-300">{t('picker.zeroBadge')}</span>
                           ) : activeItem ? (
-                            t('picker.weightPct', { pct: formatPct(activeItem.weight) })
+                            [t('picker.weightPct', { pct: formatPct(activeItem.weight, 2) }), baseCurrency, formatCurrencyAmount(activeItem.baseValue, baseCurrency)].join('  ')
                           ) : (
                             '—'
                           )}
                         </div>
                       </div>
 
-                      {weightMode === 'amount' ? (
-                        <input
-                          type="number"
-                          step="any"
-                          value={row.rawInput}
-                          onChange={(e) => updateRowAmount(row.rowId, e.target.value)}
-                          className="w-24 shrink-0 rounded-md border border-line bg-card px-2 py-1.5 text-right text-xs text-white focus:border-sky-500/50 focus:outline-none"
-                        />
-                      ) : (
-                        <div className="relative w-24 shrink-0">
+                      <div className="col-span-3 row-start-2 flex items-center justify-end gap-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
+                        {weightMode === 'amount' && (
+                          <span className="text-xs font-medium text-sky-300">{rowCurrency(row.ticker, basis)}</span>
+                        )}
+                        {weightMode === 'amount' ? (
                           <input
                             type="number"
                             step="any"
-                            value={percentDrafts[row.rowId] ?? '0'}
-                            onChange={(e) => updateRowPercent(row.rowId, e.target.value)}
-                            className="w-full rounded-md border border-line bg-card py-1.5 pl-2 pr-5 text-right text-xs text-white focus:border-sky-500/50 focus:outline-none"
+                            aria-label={row.ticker + ' ' + rowCurrency(row.ticker, basis)}
+                            value={row.rawInput}
+                            onChange={(e) => updateRowAmount(row.rowId, e.target.value)}
+                            className="min-w-0 flex-1 tabular-nums sm:w-36 sm:flex-none rounded-md border border-line bg-card px-2 py-1.5 text-right text-xs text-white focus:border-sky-500/50 focus:outline-none"
                           />
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
-                            %
-                          </span>
-                        </div>
-                      )}
+                        ) : (
+                          <div className="relative w-full sm:w-32">
+                            <input
+                              type="number"
+                              step="any"
+                              aria-label={row.ticker + ' %'}
+                              value={percentDrafts[row.rowId] ?? '0'}
+                              onChange={(e) => updateRowPercent(row.rowId, e.target.value)}
+                              className="w-full rounded-md border border-line bg-card py-1.5 pl-2 pr-5 text-right text-xs text-white focus:border-sky-500/50 focus:outline-none"
+                            />
+                            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
+                              %
+                            </span>
+                          </div>
+                        )}
+                      </div>
 
                       <button
                         type="button"
                         onClick={() => removeRow(row.rowId, row.ticker)}
-                        className="shrink-0 text-slate-500 transition-colors hover:text-rose-400"
+                        className="col-start-3 row-start-1 p-1.5 text-slate-400 transition-colors hover:text-rose-400 sm:col-start-4"
                         aria-label={t('picker.removeAria', { name: stockName })}
                       >
                         <X size={13} />
@@ -1176,7 +1190,7 @@ export default function App() {
                 })}
               </div>
 
-              {portfolio.activeHoldings.length === 0 ? (
+              {portfolio.activeHoldings.length === 0 && !portfolio.invalidEntries.length ? (
                 <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
                   <strong>{t('picker.allZeroTitle')}</strong>：{t('picker.allZeroHint')}
                 </div>
@@ -1193,9 +1207,9 @@ export default function App() {
         </section>
 
         {/* 2. 首屏可核查结论 + 情景选择器 + 三大可解释支柱（替代旧 0–100 总分） */}
-        <section className="mb-6 rounded-xl border border-line bg-card p-5">
+        <section id="scenario" className="mb-6 scroll-mt-36 rounded-xl border border-line bg-card p-5">
           <div className="flex flex-col gap-3 border-b border-line pb-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Shield size={17} className="text-sky-400" />
               <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
                 {t('conclusion.eyebrow')}
@@ -1208,13 +1222,14 @@ export default function App() {
             </div>
 
             <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
-              <label className="shrink-0 text-xs font-medium text-slate-300">
+              <label htmlFor="scenario-picker" className="shrink-0 text-xs font-medium text-slate-300">
                 {t('conclusion.scenarioPickerLabel')}
               </label>
               <select
+                id="scenario-picker"
                 value={snapshot.activeScenarioId}
                 onChange={(e) => setScenarioId(e.target.value)}
-                className="w-full min-w-0 max-w-full flex-1 truncate rounded-lg border border-sky-500/40 bg-base px-3 py-1.5 text-xs font-semibold text-sky-100 focus:border-sky-400 focus:outline-none sm:w-auto sm:max-w-md"
+                className="w-full min-w-0 max-w-full flex-auto truncate rounded-lg border border-sky-500/40 bg-base px-3 py-1.5 text-xs font-semibold text-sky-100 focus:border-sky-400 focus:outline-none sm:w-auto sm:max-w-md"
               >
                 <optgroup label={t('conclusion.groupIndustry')}>
                   {industryScenarios.map((sc) => (
@@ -1234,7 +1249,9 @@ export default function App() {
             </div>
           </div>
 
-          {/* 首屏一句可核查核心结论 */}
+          {portfolio.activeHoldings.length > 0 && <ScenarioBreakdown snapshot={snapshot} />}
+          <details className="mt-5 border-t border-line pt-4" open={portfolio.activeHoldings.length === 0}>
+            <summary className="cursor-pointer text-sm font-medium text-sky-200">{t('overview.details')}</summary>
           <p className="mt-4 text-sm leading-relaxed text-slate-100 sm:text-base">
             {translatedView.headlineParagraph}
           </p>
@@ -1468,10 +1485,13 @@ export default function App() {
               </div>
             </div>
           )}
+          </details>
         </section>
 
+        <RiskContribution view={translatedView.risk} windowWeeks={windowWeeks} onWindow={setWindowWeeks} />
+
         {/* 3. 左栏（表面分布 + 这些公司靠什么赚钱驱动矩阵） vs 右栏（传导图谱 + 个股抽屉） */}
-        <section className="mb-6 grid gap-4 lg:grid-cols-2">
+        <section id="network" className="mb-6 grid scroll-mt-36 gap-4 lg:grid-cols-2">
           {/* 左栏 */}
           <div className="flex min-w-0 flex-col rounded-xl border border-line bg-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1804,6 +1824,7 @@ export default function App() {
         </section>
 
         {/* 4. 独立历史行情验证（热力图 + 区间回撤 + 剔除自我重叠的主题雷达） */}
+        <div id="history" className="scroll-mt-36" />
         <HiddenCorrelationXRay
           activeHoldings={portfolio.activeHoldings}
           analysis={translatedView.historical}
@@ -1905,7 +1926,8 @@ export default function App() {
         )}
 
         {/* 6. 可撤销的模拟调仓（替代旧固定对冲解药推荐） */}
-        <TradeSimulator
+        <div id="trade" className="scroll-mt-36" />
+        {ready && <TradeSimulator
           currentEntries={rawHoldingInputs}
           activeHoldings={portfolio.activeHoldings}
           totalBaseValue={portfolio.totalBaseValue}
@@ -1914,7 +1936,7 @@ export default function App() {
           canUndo={undoRows !== null}
           onApplyProposed={handleApplySimulatedTrade}
           onUndo={handleUndoTrade}
-        />
+        />}
 
         {/* 7. 可展开计算口径、证据分级与边界说明 */}
         <section className="mb-6 rounded-xl border border-line bg-card">
@@ -1972,18 +1994,7 @@ export default function App() {
           onClose={() => setShowDataModal(false)}
           onSecurityAdded={(rec) => {
             if (!editorRows.some((r) => r.ticker === rec.ticker)) {
-              const nextRows = [
-                ...editorRows,
-                {
-                  rowId: `${rec.ticker}-${Date.now()}`,
-                  ticker: rec.ticker,
-                  rawInput: String(DEFAULT_AMOUNT),
-                  numericAmount: DEFAULT_AMOUNT,
-                },
-              ];
-              setEditorRows(nextRows);
-              syncPercentDraftsFromRows(nextRows);
-              setSelectedPresetId(null);
+              toggleAsset(rec.ticker);
             }
             setHotDataTick((v) => v + 1);
           }}

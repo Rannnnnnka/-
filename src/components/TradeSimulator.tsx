@@ -93,10 +93,13 @@ export default function TradeSimulator({
           fundingMethod,
           fundingSourceTickers: selectedSources,
         },
-        diagnosticOptions,
+        { ...diagnosticOptions, bypassCache: true },
       ),
+    // Async price loads replace activeHoldings even when the editor inputs stay fixed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       currentEntries,
+      activeHoldings,
       mode,
       targetTicker,
       parsedAmount,
@@ -275,6 +278,8 @@ export default function TradeSimulator({
       {/* 校验提示或前后对比结果 */}
       {simulation.status !== 'ok' ? (
         <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          {simulation.status === 'missing_fx_rate' && t('overview.fxError')}
+          {simulation.status === 'invalid_holdings' && t('picker.invalidNegative')}
           {simulation.status === 'invalid_amount' && t('simulator.errInvalidAmount')}
           {simulation.status === 'insufficient_source_funds' && t('simulator.errInsufficientFunds')}
           {simulation.status === 'empty_portfolio' && t('simulator.errEmptyPortfolio')}

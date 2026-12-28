@@ -17,6 +17,8 @@ import rawKnowledge from '@config/economic_knowledge.json';
 import { assets as catalogAssets, type Asset } from '@/data/portfolioData';
 import {
   computeConcentrationMetrics,
+  computeRiskAttribution,
+  type RiskAttribution,
   computeFixedCohortPortfolioSeries,
   computePairwiseSpearmanMatrix,
   computeRawPairwiseSpearmanMatrix,
@@ -1256,6 +1258,7 @@ export interface LeaveOutThemeEvaluation {
 }
 
 export interface HistoricalVerificationSnapshot {
+  risk: RiskAttribution;
   mode: MarketDataMode;
   isSimulated: boolean;
   isStale: boolean;
@@ -1456,6 +1459,19 @@ export function evaluateHistoricalVerification(
   const weightsByTicker = Object.fromEntries(
     portfolio.activeHoldings.map((h) => [h.ticker, h.weight]),
   );
+  // The risk panel always measures the investor's base currency including FX.
+  // A midweek cache can already carry the coming Friday's label.
+  const asOf = Math.min(Date.parse(loadedCurr.datasetGeneratedAt),
+    options?.referenceNowIso ? Date.parse(options.referenceNowIso) : Date.now());
+  const completed = loadedCurr.dataset.master_weeks
+    .filter(date => Date.parse(date + 'T21:00:00Z') <= asOf).slice(-windowWeeks);
+  const risk = computeRiskAttribution(tickers, weightsByTicker, loadedCurr.baseCurrencyReturnsByTicker,
+    completed, minWeeks);
+  if (portfolio.invalidEntries.length) {
+    risk.status = 'invalid';
+    risk.rows = [];
+    risk.weeklyVolatility = null;
+  }
   const resMapsCurr = Object.fromEntries(
     tickers.map((t) => [
       t,
@@ -1582,6 +1598,7 @@ export function evaluateHistoricalVerification(
 
   return {
     mode,
+    risk,
     isSimulated: loadedCurr.isSimulated,
     isStale: loadedCurr.isStale,
     generatedAt: loadedCurr.datasetGeneratedAt,
@@ -1863,7 +1880,7 @@ export interface TradeAdjustmentSpec {
 }
 
 export interface TradeSimulationResult {
-  status: 'ok' | 'invalid_amount' | 'insufficient_source_funds' | 'empty_portfolio';
+  status: 'ok' | 'invalid_amount' | 'insufficient_source_funds' | 'empty_portfolio' | 'missing_fx_rate' | 'invalid_holdings';
   spec: TradeAdjustmentSpec;
   proposedEntries: RawHoldingInput[];
   before: PortfolioDiagnosticSnapshot;
@@ -1913,6 +1930,13 @@ export function simulatePortfolioAdjustment(
     scenarioId: before.activeScenarioId,
   };
 
+  const blocked = (status: 'missing_fx_rate' | 'invalid_holdings'): TradeSimulationResult => ({
+    status, spec, proposedEntries: currentEntries, before, after: before, diff: emptyDiff(before),
+  });
+  if (before.portfolio.invalidEntries.length) {
+    return blocked(before.portfolio.invalidEntries.some(e => e.reason === 'missing_fx_rate')
+      ? 'missing_fx_rate' : 'invalid_holdings');
+  }
   const target = canonicalizeTicker(spec.targetTicker);
   if (!target || !Number.isFinite(spec.amountBase) || spec.amountBase <= 0) {
     return {
@@ -2001,11 +2025,12 @@ export function simulatePortfolioAdjustment(
         currency: orig.assetCurrency,
       });
     } else {
-      proposedEntries.push({
-        ticker: tk,
-        amount: bVal,
-        currency: before.portfolio.baseCurrency,
-      });
+      const base = before.portfolio.baseCurrency;
+      const currency = options?.inputCurrencyMode === 'native_asset_currency' ? inferAssetCurrency(tk) : base;
+      const { rate } = resolveFxRateToBase(currency, base,
+        options?.overrideDataset ?? getDatasetSync(options?.marketDataMode), options?.customFxRatesToBase);
+      if (!rate) return blocked('missing_fx_rate');
+      proposedEntries.push({ ticker: tk, amount: bVal / rate, currency });
     }
   }
 

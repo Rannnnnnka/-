@@ -9,6 +9,7 @@
  * - Full sweep across all 54 single stocks + all 1,431 equal-weight pairs
  */
 
+import { convertRows, fromBase, percentState, type MoneyBasis } from '@/lib/holding_editor';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   computeWeeklyLogReturns,
+  computeRiskAttribution,
   convertLocalToBaseSimpleReturn,
   convertLogReturnsToBaseCurrency,
 } from '@/core/quant_math';
@@ -791,6 +793,163 @@ check('Universe Sweep: All 54 single securities and all 1,431 equal-weight pairs
   console.log(
     `       -> Audited 54 singles & ${pairCount} pairs: 100% passed weight conservation; ${crossSectorStrongAiFlagged100Pct}/${crossSectorStrongAiPairs} cross-sector strong-AI pairs transparently flagged 100% pressured; ${multiRelationPairs} pairs carry >=2 co-existing relations.`,
   );
+});
+
+const fxDataset: ColdFactorsDataset = {
+  ...REAL_DATASET, fx_spot_usd_per_unit: { USD: 1, JPY: 1 / 161.56, CNY: 1 / 7, HKD: 1 / 7.8 },
+};
+const native: MoneyBasis = { base: 'JPY', mode: 'native_asset_currency' };
+const rows = ['NVDA', '9984.T', '600519.SS', '0700.HK'].map((ticker, i) => {
+  const numericAmount = [1000, 150000, 7000, 7800][i];
+  return { ticker, rowId: ticker, numericAmount, rawInput: String(numericAmount) };
+});
+
+check('Editor: mixed-currency weights, percentage edits and zero balances', () => {
+  const pair = rows.slice(0, 2);
+  const { anchor, drafts } = percentState(pair, native, fxDataset, 1)!;
+  approxEqual(anchor, 311560);
+  approxEqual(Number(drafts.NVDA), 51.8552);
+  approxEqual(Number(drafts['9984.T']), 48.1448);
+  const equal = pair.map(r => fromBase(r, anchor / 2, native, fxDataset)!);
+  approxEqual(equal[0].numericAmount, anchor / 2 / 161.56);
+  approxEqual(equal[1].numericAmount, anchor / 2);
+  const next = percentState(equal, native, fxDataset, 1)!;
+  approxEqual(next.anchor, anchor);
+  assert.equal(next.drafts.NVDA, '50');
+  assert.equal(percentState([fromBase(pair[0], 0, native, fxDataset)!], native, fxDataset, 123)!.anchor, 123);
+});
+
+check('Editor: four currencies, amount modes, equal weights and repeated round trips', () => {
+  const initial = percentState(rows, native, fxDataset, 1)!;
+  approxEqual(initial.anchor, 3 * 161560 + 150000);
+  let current = rows;
+  let basis = native;
+  for (let i = 0; i < 10; i++) {
+    for (const base of ['USD', 'CNY', 'JPY', 'HKD'] as const) {
+      for (const mode of ['unified_base', 'native_asset_currency'] as const) {
+        const next = { base, mode };
+        current = convertRows(current, basis, next, fxDataset)!;
+        basis = next;
+        assert.deepEqual(percentState(current, basis, fxDataset, 1)!.drafts, initial.drafts);
+      }
+    }
+  }
+  current.forEach((r, i) => approxEqual(r.numericAmount, rows[i].numericAmount));
+});
+
+check('Editor: new foreign position, apply and undo after changing currency, missing rates', () => {
+  const opts = { baseCurrency: native.base, inputCurrencyMode: native.mode, overrideDataset: fxDataset };
+  const original = [{ ticker: '9984.T', amount: 150000 }];
+  const spec = { mode: 'rebalance_fixed_capital' as const, targetTicker: 'NVDA', amountBase: 16156 };
+  const result = simulatePortfolioAdjustment(original, spec, opts);
+  assert.equal(result.status, 'ok');
+  const applied = result.proposedEntries.map(({ ticker, amount }) => ({
+    ticker, numericAmount: amount, rawInput: String(amount), rowId: ticker,
+  }));
+  approxEqual(applied.find(r => r.ticker === 'NVDA')!.numericAmount, 100);
+  const usd: MoneyBasis = { base: 'USD', mode: 'unified_base' };
+  const changed = convertRows(applied, native, usd, fxDataset)!;
+  const undo = convertRows([rows[1]], native, usd, fxDataset)!;
+  approxEqual(percentState(changed, usd, fxDataset, 1)!.anchor, 150000 / 161.56);
+  approxEqual(undo[0].numericAmount, 150000 / 161.56);
+  const missing = { ...fxDataset, fx_spot_usd_per_unit: { USD: 1 } };
+  assert.equal(convertRows(rows, native, usd, missing), null);
+  assert.equal(percentState(rows, native, missing, 1), null);
+  assert.equal(fromBase(rows[0], 100, native, missing), null);
+  const failed = simulatePortfolioAdjustment(original, spec, { ...opts, overrideDataset: missing });
+  assert.equal(failed.status, 'missing_fx_rate');
+  assert.deepEqual(failed.proposedEntries, original);
+});
+
+const dates = Array.from({ length: 12 }, (_, i) => String(i).padStart(2, '0'));
+const alternating = (scale: number) =>
+  new Map(dates.map((d, i) => [d, Math.log1p(i % 2 ? scale : -scale)]));
+const pairIds = ['a', 'b'];
+const half = { a: 0.5, b: 0.5 };
+
+check('Risk: two independent equal positions, variance ratio 4:1, order and scale invariance', () => {
+  const data = {
+    a: alternating(0.2),
+    b: new Map(dates.map((d, i) => [d, Math.log1p(i % 4 < 2 ? 0.1 : -0.1)])),
+  };
+  const result = computeRiskAttribution(pairIds, half, data, dates);
+  assert.equal(result.status, 'ok');
+  approxEqual(result.rows[0].share, 0.8);
+  approxEqual(result.rows[1].share, 0.2);
+  approxEqual(result.weeklyVolatility!, Math.sqrt(12 / 11 * 0.0125));
+  const reverse = computeRiskAttribution(['b', 'a'], { a: 50, b: 50 }, data, dates);
+  assert.deepEqual(result, reverse);
+  approxEqual(computeRiskAttribution(['a'], { a: 1 }, data, dates).rows[0].share, 1);
+});
+
+check('Risk: offsets stay signed, exact hedges and constant returns have no shares', () => {
+  const result = computeRiskAttribution(pairIds, half, { a: alternating(0.2), b: alternating(-0.1) }, dates);
+  approxEqual(result.rows[0].share, 2);
+  approxEqual(result.rows[1].share, -1);
+  for (const scale of [0, 0.1]) {
+    const flat = computeRiskAttribution(pairIds, half, { a: alternating(scale), b: alternating(-scale) }, dates);
+    assert.equal(flat.status, 'flat');
+    assert.equal(flat.weeklyVolatility, 0);
+    assert.deepEqual(flat.rows, []);
+  }
+});
+
+check('Risk: require eight shared valid dates, no silent renormalization of incomplete holdings', () => {
+  const a = alternating(0.1), b = alternating(0.3);
+  dates.slice(0, 2).forEach(d => a.delete(d));
+  dates.slice(-2).forEach(d => b.delete(d));
+  assert.equal(computeRiskAttribution(pairIds, half, { a, b }, dates).weeks.length, 8);
+  a.set(dates[2], NaN);
+  const short = computeRiskAttribution(pairIds, half, { a, b }, dates);
+  assert.equal(short.status, 'insufficient_data');
+  assert.equal(short.weeks.length, 7);
+  assert.deepEqual(short.rows, []);
+  assert.deepEqual(computeRiskAttribution(pairIds, half, { a, b: null }, dates).missingIds, ['b']);
+  assert.equal(computeRiskAttribution([], {}, {}, dates).status, 'empty');
+});
+
+check('Risk: FX-inclusive simple returns, no future weeks, missing FX, summaries and trade previews', () => {
+  const entries = [{ ticker: 'NVDA', amount: 40 }, { ticker: '6857.T', amount: 60 }];
+  const cutoff = new Date(Date.parse(REAL_DATASET.master_weeks.at(-1)!) - 2 * 86400000).toISOString();
+  const dataset = { ...REAL_DATASET, meta: { ...REAL_DATASET.meta, generated_at: cutoff } };
+  const opts = { baseCurrency: 'JPY' as const, overrideDataset: dataset, referenceNowIso: cutoff };
+  const snap = buildPortfolioDiagnosticSnapshot(entries, opts);
+  const risk = snap.history.risk;
+  assert.equal(risk.status, 'ok');
+  assert.ok(risk.weeks.every(w => w < cutoff.slice(0, 10)));
+  assert.deepEqual(risk, buildPortfolioDiagnosticSnapshot(entries, { ...opts, useBaseCurrencyReturns: true }).history.risk);
+  const simple = risk.weeks.map(w => 0.4 * Math.expm1(dataset.reference_weekly_returns.NVDA[w] -
+    dataset.fx_weekly_returns_usd.JPY[w]) + 0.6 * Math.expm1(dataset.reference_weekly_returns['6857.T'][w]));
+  const avg = simple.reduce((s, r) => s + r, 0) / simple.length;
+  approxEqual(risk.weeklyVolatility!, Math.sqrt(simple.reduce((s, r) => s + (r - avg) ** 2, 0) / (simple.length - 1)));
+  const missing = buildPortfolioDiagnosticSnapshot(entries, { ...opts, overrideDataset: { ...dataset, fx_weekly_returns_usd: {} } });
+  assert.deepEqual(missing.history.risk.missingIds, ['NVDA']);
+  const sim = simulatePortfolioAdjustment(entries, { mode: 'rebalance_fixed_capital', targetTicker: 'NVDA', amountBase: 10 }, opts);
+  for (const lang of ['zh', 'en'] as const) {
+    const translated = translateDiagnosticSnapshot(snap, lang);
+    assert.ok(translated.copiedSummaryText.includes(translated.risk.headline));
+    assert.ok(translateTradeSimulation(sim, lang).rows.some(r => r.key === 'riskLeader'));
+  }
+});
+
+check('Risk: all preset portfolios across currencies, 12/26 weeks, real/demo and short-history safeguards', () => {
+  for (const marketDataMode of ['demo','real'] as const) {
+    for (const baseCurrency of ['JPY','CNY','HKD','USD'] as const) {
+      for (const windowWeeks of [12,26] as const) {
+        for (const preset of presets) {
+          const snap = buildPortfolioDiagnosticSnapshot(preset.tickers.map(ticker => ({ ticker, amount: 1 })),
+            { marketDataMode, baseCurrency, windowWeeks });
+          const risk = snap.history.risk;
+          assert.equal(risk.status, 'ok');
+          approxEqual(risk.rows.reduce((sum, r) => sum + r.share, 0), 1);
+          assert.ok(risk.weeks.length >= 8 && risk.weeks.length <= windowWeeks);
+        }
+      }
+    }
+  }
+  const short = buildPortfolioDiagnosticSnapshot([{ ticker: 'NVDA', amount: 1 }, { ticker: 'ANT', amount: 1 }]);
+  assert.equal(short.history.risk.status, 'insufficient_data');
+  assert.ok(short.history.risk.missingIds.includes('ANT'));
 });
 
 console.log(`\nALL ${passedCount} VERIFICATION SUITES PASSED SUCCESSFULLY.`);
